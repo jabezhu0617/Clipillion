@@ -20,7 +20,7 @@ button:hover{filter:brightness(1.2)}:focus-visible{outline:3px solid #fff;outlin
 #home{align-items:center;padding:max(5vh,20px) 16px 20px;overflow:auto}
 h1{font:700 clamp(34px,10.4vw,92px)/1 Silkscreen,VT323,monospace;margin:0;color:#fff;text-shadow:-.05em .05em 0 var(--pink),.05em -.025em 0 #6ff0c8;letter-spacing:0;text-align:center}
 h1 span{display:inline-block}h1 span:nth-child(odd){transform:translateY(4px)}
-#home p{margin:14px 0 0;color:#3a1430;font-size:24px;text-align:center;max-width:34ch}
+#home p{margin:14px 0 0;color:#3a1430;font-size:24px;text-align:center;max-width:52ch;text-wrap:balance}
 #dock{margin-top:auto;width:100%;max-width:820px;padding-top:24px}
 #play{width:100%;min-height:92px;font-size:clamp(26px,6vw,38px);border:4px solid var(--cyan);box-shadow:inset 0 0 0 4px var(--deep),0 7px 0 #5a2440}
 #play:active{transform:translateY(5px);box-shadow:inset 0 0 0 4px var(--deep),0 2px 0 #5a2440}
@@ -167,7 +167,7 @@ const pic = n => { const T = TIER[n], y = CURVE[T.at], b = (x, y, w, h, f) => `<
 
 /* ---- the loss landscape, drawn at low resolution and scaled up ---- */
 const cv = $('sea'), g = cv.getContext('2d');
-let W = 200, H = 200, depth = 0, target = 0, from = 0, t0 = 0, span = 1, last = 0, ax = .5, ay = .55;
+let W = 200, H = 200, depth = 0, target = 0, from = 0, t0 = 0, span = 1, last = 0, ax = .5, ay = .55, fit = 2;
 const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 /* High loss is hot and low loss is cool, like the colour scale on a loss plot. */
 const STOPS = [[-600, 255, 214, 140], [0, 255, 172, 92], [1200, 240, 104, 92], [2600, 176, 58, 112], [4200, 84, 48, 128], [5800, 28, 58, 112], [7000, 16, 92, 104]];
@@ -178,8 +178,16 @@ const disc = (c, x, y, r) => { for (let j = -r; j <= r; j++) { const w = Math.ro
 const clip = (x, y, s, rot) => CLIP.forEach((r, j) => [...r].forEach((c, i) => { if (!INK[c]) return; const [a, b] = rot === 1 ? [19 - j, i] : rot === 2 ? [19 - i, 19 - j] : rot === 3 ? [j, 19 - i] : [i, j]; px(INK[c], x + a * s, y + b * s, s, s); }));
 const XK = .36, XF = FLOOR * XK;                 /* sideways pixels per unit of descent, and where the lowest point is */
 const slope = x => { if (x < 0) return Math.min(x * x / 110, 70); if (x > XF) return XF * .8 - (x - XF) ** 2 / 70; const e = Math.min(1, x / 60, (XF - x) / 60); return x * .8 + (14 * Math.sin(x / 22) + 5 * Math.sin(x / 9)) * e; };
-const spot = () => { const small = innerWidth <= 700; return {home:[.5, .56], round:small ? [.5, .93] : [.88, .66], sink:[.42, .5], card:small ? [.5, .93] : [.88, .66], end:small ? [.5, 1.4] : [.94, .5]}[phase] || [.5, .5]; };
-function size() { const P = innerWidth < 600 ? 3 : 4; W = cv.width = Math.ceil(innerWidth / P); H = cv.height = Math.ceil(innerHeight / P); paint(performance.now()); }
+/* On the start screen the mascot stands between the intro text and whatever comes first below it.
+   It is drawn at half size, or left out, when there is no room for it. */
+const perch = () => {
+  const P = innerWidth < 600 ? 3 : 4, over = document.querySelector('#home p').getBoundingClientRect().bottom, under = $($('how').hidden ? 'play' : 'how').getBoundingClientRect().top, room = under - over;
+  fit = room >= 40 * P + 18 ? 2 : room >= 20 * P + 18 ? 1 : 0;
+  const tall = fit === 1 ? 17 * P : 37 * P;
+  return [.5, Math.max(over + 12 + tall, Math.min(innerHeight * .56, under - 6 - 3 * P)) / innerHeight];
+};
+const spot = () => { const small = innerWidth <= 700; if (phase === 'home') return perch(); fit = 2; return {round:small ? [.5, .93] : [.88, .66], sink:[.42, .5], card:small ? [.5, .93] : [.88, .66], end:small ? [.5, 1.4] : [.94, .5]}[phase] || [.5, .5]; };
+function size() { const P = innerWidth < 600 ? 3 : 4; W = cv.width = Math.ceil(innerWidth / P); H = cv.height = Math.ceil(innerHeight / P); if (phase === 'home') [ax, ay] = spot(); paint(performance.now()); }
 function paint(t) {
   const s = t / 1000, bx = depth * XK, gy = slope(bx), cx = bx - ax * W, cy = gy - ay * H;
   for (let y = 0; y < H; y += 5) px(heat(depth - 600 + 1000 * y / H), 0, y, W, 5);
@@ -197,9 +205,9 @@ function paint(t) {
   for (let l = Math.ceil(cy / 13) * 13; l < cy + H; l += 13) { let a = -1; for (let i = 0; i <= top.length; i++) { const inside = i < top.length && top[i] + 5 < l - cy; if (inside && a < 0) a = i; if (!inside && a >= 0) { px(ring, a * 2, l - cy, (i - a) * 2, 1); a = -1; } } }
   const fx = XF - cx; if (fx > -20 && fx < W + 20) { const y = slope(XF) - cy; for (let i = 0; i < 6; i++) px('#6ff0c833', fx - 10 + i * 1.5, y - 8 - i * 9, 20 - i * 3, 9); disc('#6ff0c8', fx, y - 5, 5); disc('#ffffff', fx, y - 5, 2); }
   if (S && phase !== 'home') { let c = 0; S.res.forEach((r, i) => { const n = ptsOf(S, i); c += n; if (!n || c * 10 > depth + 5) return; const x = c * 10 * XK - cx, y = slope(c * 10 * XK) - cy; if (Math.abs(c * 10 - depth) < 20 || x < -9 || x > W) return; px('#fff', x, y - 13, 1, 13); px(TIER[n].c, x + 1, y - 13, 7, 5); }); }
-  const moving = depth !== target, b = ax * W - 20, y = gy - cy - 37;
+  const moving = depth !== target, b = ax * W - 10 * fit, y = gy - cy + 3 - 20 * fit;
   if (moving) for (let i = 0; i < 12; i++) { const k = (s * 2.2 + hash(i)) % 1, x = b + 4 - k * 46, w = slope(x + cx) - cy; px(i % 2 ? '#fff6cc' : rim, x, w - 2 - Math.sin(k * 3.1) * (5 + 9 * hash(i + 3)), 2, 2); }
-  clip(Math.round(b), Math.round(y - (moving ? 0 : Math.max(0, Math.sin(s * 2.4)) * 1.4)), 2, moving ? Math.floor(bx / 16) % 4 : 0);
+  clip(Math.round(b), Math.round(y - (moving ? 0 : Math.max(0, Math.sin(s * 2.4)) * 1.4)), fit, moving ? Math.floor(bx / 16) % 4 : 0);
 }
 function frame(t) {
   requestAnimationFrame(frame); if (t - last < 33) return; const ease = 1 - Math.exp((last - t) / 160); last = t;
@@ -410,7 +418,9 @@ $('form').addEventListener('submit', submit);
 $('skip').addEventListener('click', () => lock(-1, ''));
 $('play').addEventListener('click', () => start('daily'));
 $('free').addEventListener('click', () => start('practice'));
-$('howbtn').addEventListener('click', () => { const h = $('how'); h.hidden = !h.hidden; $('howbtn').setAttribute('aria-expanded', !h.hidden); });
+$('howbtn').addEventListener('click', () => { const h = $('how'); h.hidden = !h.hidden; $('howbtn').setAttribute('aria-expanded', !h.hidden); size(); });
+$('home').addEventListener('scroll', size);
+if (document.fonts) document.fonts.ready.then(size);
 $('snd').addEventListener('click', () => { D.mute = !D.mute; $('snd').textContent = D.mute ? 'Sound off' : 'Sound on'; save(); beep(440, 660); });
 addEventListener('keydown', e => { if (phase === 'card' && !e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); } });
 addEventListener('resize', size);

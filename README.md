@@ -1,5 +1,9 @@
 # Clipillion
 
+## [▶ Play Clipillion](https://jabezhu0617.github.io/Clipillion/)
+
+It runs in your browser, with nothing to install.
+
 A trivia game about AI safety, inspired by [Krillion](https://krillion.io/). Seven prompts, 25 seconds each, and rarer correct answers score more.
 
 It is a static page with no build step: open `index.html`, or serve the folder with any web host.

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipillion</title>
+<meta name="claude:search" content="Clipillion is a daily trivia game about AI safety, played like Krillion: seven prompts, 25 seconds each, and rarer correct answers score more. A paperclip mascot tumbles down a pixel-art loss landscape, a picture of gradient descent, from a hot summit toward zero loss. Players can type a technical term or a plain description for the same points. All other accepted answers are shown only after the last prompt. Includes a training curve at the end, a daily run and unlimited practice.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@700&family=VT323&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fbf3ff;--dim:#b9adc9;--panel:#1f1433;--deep:#120a20;--cyan:#6ff0c8;--pink:#ff7a59}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#120a20;color:var(--ink);font:22px/1.3 VT323,ui-monospace,monospace;overflow:hidden}
+#sea{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#lines{position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(#0000 0 2px,#12002014 2px 4px)}
+section{position:fixed;inset:0;display:flex;flex-direction:column}
+button{font:inherit;color:var(--ink);background:var(--panel);border:0;cursor:pointer;min-height:44px;text-transform:uppercase;letter-spacing:.12em}
+button:hover{filter:brightness(1.2)}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cut{clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+
+/* summit */
+#home{align-items:center;padding:max(5vh,20px) 16px 20px;overflow:auto}
+h1{font:700 clamp(34px,10.4vw,92px)/1 Silkscreen,VT323,monospace;margin:0;color:#fff;text-shadow:-.05em .05em 0 var(--pink),.05em -.025em 0 #6ff0c8;letter-spacing:0;text-align:center}
+h1 span{display:inline-block}h1 span:nth-child(odd){transform:translateY(4px)}
+#home p{margin:14px 0 0;color:#3a1430;font-size:24px;text-align:center;max-width:34ch}
+#dock{margin-top:auto;width:100%;max-width:820px;padding-top:24px}
+#play{width:100%;min-height:92px;font-size:clamp(26px,6vw,38px);border:4px solid var(--cyan);box-shadow:inset 0 0 0 4px var(--deep),0 7px 0 #5a2440}
+#play:active{transform:translateY(5px);box-shadow:inset 0 0 0 4px var(--deep),0 2px 0 #5a2440}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.row span:first-child{margin-right:auto;color:#ffffff}
+.row button{padding:4px 16px;border:1px solid #b9adc955;color:#eadffa;font-size:20px}
+#how{padding:16px 22px;background:var(--panel);margin:0 0 16px;list-style:none;font-size:21px}#how li{display:block;border:0;padding:4px 0;line-height:1.2}
+
+/* step */
+#top{display:flex;justify-content:space-between;align-items:flex-start;padding:12px clamp(12px,5vw,60px)}
+#top>div{background:var(--panel);padding:8px 16px;min-width:116px;color:var(--dim);font-size:18px;line-height:1.1}
+#top b{display:block;font-weight:400;font-size:30px;color:var(--cyan)}#top>div:last-child{text-align:right}#top>div:last-child b{color:var(--pink)}
+#top>#pips{background:none;padding:10px 0;min-width:0;display:flex;gap:3px}
+#pips i{width:clamp(12px,3vw,18px);height:clamp(12px,3vw,18px);background:var(--panel);border:2px solid #120a20}#pips i.now{background:var(--pink)}#pips i.on{background:var(--cyan)}
+#card{background:#1f1433f2;width:min(620px,calc(100% - 24px));margin:clamp(12px,9vh,110px) auto 0;padding:24px 28px}
+#card small{color:var(--pink);font-size:20px;letter-spacing:.14em;text-transform:uppercase}
+h2{font:400 clamp(30px,6vw,40px)/1.12 VT323,monospace;margin:8px 0 10px;text-wrap:balance}
+#card p{margin:0;color:#d9cdea;font-size:22px}
+#bar{margin-top:auto;background:linear-gradient(#120a2000,#120a20 30%);padding:30px 12px 18px}
+#form{display:flex;gap:10px;max-width:760px;margin:0 auto;align-items:flex-start}
+#dial{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:var(--cyan);background:radial-gradient(circle,var(--deep) 58%,#0000 60%),conic-gradient(var(--cyan) var(--t,100%),#3a2a55 0)}
+#field{flex:1}
+#box{width:100%;height:58px;background:#170e29;border:2px solid var(--cyan);color:var(--ink);font:26px VT323,monospace;padding:0 14px;border-radius:0}
+#box::placeholder{color:#a596bd}
+#fuse{height:4px;background:var(--cyan);margin-top:5px;transform-origin:left}
+#go{height:58px;padding:0 22px;background:var(--pink);color:#2a0d08;font-size:24px;box-shadow:0 4px 0 #a83f27}
+.late #box{border-color:var(--pink)}.late #fuse{background:var(--pink)}.late #dial{color:var(--pink);background:radial-gradient(circle,var(--deep) 58%,#0000 60%),conic-gradient(var(--pink) var(--t,100%),#3a2a55 0)}
+#under{max-width:760px;margin:6px auto 0;display:flex;gap:12px;align-items:center;padding-left:72px;min-height:44px}#msg{margin-right:auto;color:#ffd8c9;background:var(--panel);padding:8px 14px}#msg:empty{visibility:hidden}
+#skip{color:#eadffa;padding:0 16px;font-size:20px}
+@media(max-width:700px){#card{margin-top:14px;padding:18px 20px}#bar{margin-top:10px;background:none;padding:10px 12px}#go{padding:0 14px}#form{gap:8px}#dial{width:58px;height:58px}#under{padding:0;margin-top:10px}}
+@media(prefers-reduced-motion:no-preference){.no{animation:no .3s steps(4)}@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}.pop{animation:pop .3s steps(5)}@keyframes pop{0%{transform:scale(.8)}}}
+
+/* result of a step */
+#catch{align-items:center;justify-content:center;text-align:center;padding:20px}#next{margin-top:20px;padding:6px 34px;border:2px solid var(--cyan)}
+#prize{background:#1f1433f2;padding:28px 34px;max-width:560px}#catch svg{height:128px;margin-bottom:16px}
+#tier{font-size:clamp(46px,11vw,68px);line-height:1;letter-spacing:.1em;color:var(--c);text-transform:uppercase}
+#name{font-size:32px;margin:16px auto 8px;max-width:24ch;line-height:1.15}
+#gain{font-size:28px}#gain b{font-weight:400;color:var(--c)}
+#quip{color:var(--dim);margin:14px auto 0;max-width:44ch}
+#choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}#choices button{padding:6px 24px;border:2px solid var(--cyan)}#choices #more{background:var(--cyan);color:#120a20}
+@media(max-width:700px){#catch{padding-bottom:150px}#catch svg{height:92px}#prize{padding:20px 22px}}
+#catch.won{padding:16px 12px;overflow-y:auto;justify-content:flex-start}.won #prize{margin:auto;padding:24px 22px;flex:none}#catch.won #prize svg{height:80px;margin-bottom:8px}.won #name{font-size:28px;max-width:none;margin:0 0 8px}
+@media(max-height:680px),(max-width:350px){#catch.won{padding:8px}.won #prize{padding:16px 14px}#catch.won #prize svg{height:44px;margin-bottom:2px}.won #name{font-size:24px;margin:0 0 4px}.won #tier{font-size:42px}.won #gain{font-size:23px;line-height:1.1}.won #quip{font-size:19px;line-height:1.15;margin-top:8px}.won #choices{margin-top:12px;gap:8px}.won #choices button{padding:4px 14px;font-size:20px;letter-spacing:.06em}}
+
+/* log */
+#end{overflow:auto;display:block;background:#120a20c9;padding:20px 16px 60px}
+#end>div{max-width:760px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--dim);flex-wrap:wrap}.head b{font:700 30px Silkscreen,VT323,monospace;color:#fff;text-shadow:-2px 2px 0 var(--pink),2px -1px 0 #6ff0c8}
+.sum{font-size:96px;line-height:1;margin:14px 0 0}.sum span{font-size:30px;color:var(--cyan);margin-left:14px}
+#acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px;align-items:center}#acts button{padding:4px 20px;border:2px solid var(--cyan)}#acts #copy{background:var(--pink);border-color:var(--pink);color:#2a0d08}
+.lap{margin:0 0 30px;color:var(--dim);font-size:20px}.lap i{display:block;height:8px;margin-top:6px;background:linear-gradient(90deg,var(--cyan) calc(var(--k)*100%),#3a2a55 0)}
+h3{font-weight:400;font-size:26px;margin:0 0 8px}
+#log{position:relative;height:260px;margin:14px 30px 60px 52px;border:solid #b9adc966;border-width:0 0 2px 2px}
+#log svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#log path{fill:none;vector-effect:non-scaling-stroke}
+#log em{position:absolute;left:-46px;font-style:normal;font-size:19px;color:var(--dim);transform:translateY(-50%)}#log small{position:absolute;left:10px;bottom:6px;line-height:1;white-space:nowrap;color:var(--dim);font-size:18px}
+#log i{position:absolute;width:14px;height:14px;background:var(--c);transform:translate(-50%,-50%);font-style:normal;box-shadow:0 0 0 3px var(--deep)}#log i b{position:absolute;bottom:17px;left:2px;font-weight:400;font-size:19px;line-height:1;color:var(--c)}
+#log u{position:absolute;top:calc(100% + 10px);transform:translateX(-50%);text-decoration:none;color:var(--dim);font-size:20px}
+.part{display:flex;align-items:center;gap:14px;margin:0 0 6px;font-size:24px;letter-spacing:.12em;text-transform:uppercase}.part span{white-space:nowrap}.part small{color:var(--dim);font-size:19px;letter-spacing:.06em}.part::after{content:"";flex:1;border-top:2px dashed #b9adc944}
+#rounds,#rounds ul{list-style:none;margin:0;padding:0}#rounds>li{border-bottom:1px solid #b9adc92e}#rounds>li:last-child{border:0}
+#rounds button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;background:none;text-align:left;text-transform:none;letter-spacing:0}
+#rounds button>i{flex:none;width:14px;font-style:normal;font-size:19px;color:var(--dim)}#rounds button svg{flex:none;width:18px;height:28px}#rounds button div{flex:1}
+#rounds small{display:block;color:var(--dim);font-size:18px;line-height:1.15;letter-spacing:.05em;text-transform:uppercase}#rounds button strong{display:block;font-weight:400;font-size:27px;line-height:1.15;overflow-wrap:anywhere}#rounds button em{display:block;font-style:normal;color:var(--dim);font-size:19px;overflow-wrap:anywhere}
+#rounds b{flex:none;font-weight:400;color:var(--c)}#rounds button b{font-size:26px}
+#rounds ul{max-height:min(420px,56vh);overflow-y:auto;overscroll-behavior:contain;margin:0;background:#1f1433;position:relative;scrollbar-width:thin;scrollbar-color:#6b5a8a #170e29}
+#rounds ul li{display:flex;align-items:flex-start;gap:10px;padding:6px 12px}#rounds ul li svg{flex:none;width:11px;height:17px;margin-top:6px}#rounds ul li div{flex:1}
+#rounds ul strong{font-weight:400;overflow-wrap:anywhere}#rounds ul u{margin-left:10px;text-decoration:none;color:var(--cyan);font-size:18px;letter-spacing:.14em}#rounds ul span{display:block;color:var(--dim);font-size:19px;line-height:1.2}
+#rounds ul b{font-size:20px;margin-top:2px}#rounds ul li.me{background:#3a2a55}
+#rounds .list{margin:0 0 14px 26px;background:#1f1433}#rounds .find{display:flex;gap:8px;padding:10px 12px 0}
+#rounds .find input{flex:1;height:44px;background:#170e29;border:2px solid var(--cyan);border-radius:0;color:var(--ink);font:22px VT323,monospace;padding:0 10px}#rounds .find input::placeholder{color:#a596bd}
+#rounds .find button{width:auto;flex:none;padding:0 14px;border:2px solid #b9adc966;font-size:20px}#rounds .list p{margin:0;padding:6px 12px;color:var(--dim);font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.note{color:var(--dim);font-size:20px;margin-top:22px}
+#copytext{width:100%;min-height:90px;font:inherit;background:#170e29;color:var(--ink);border:2px solid var(--cyan);padding:10px}
+/* global minimum: turning rays behind the card, and a burst of pixel paperclips */
+#catch{overflow:hidden}#prize{position:relative;z-index:1}
+#burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#rays{position:absolute;left:50%;top:45%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(#6ff0c83d 0 9deg,#ffe45e2e 9deg 18deg,#0000 18deg 30deg)}
+#catch #burst svg{position:absolute;left:50%;top:45%;width:var(--w);height:auto;margin:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){#catch #burst svg{z-index:2}}
+.best #prize{box-shadow:inset 0 0 0 4px #6ff0c8,inset 0 0 0 8px #1f1433,inset 0 0 0 10px #ffe45e}
+.best #tier span{display:inline-block;color:var(--k)}
+@media(prefers-reduced-motion:no-preference){
+#rays{animation:rays 40s linear infinite}@keyframes rays{to{transform:rotate(1turn)}}
+#catch #burst svg{animation:fly var(--t) steps(16) var(--d) both}
+@keyframes fly{0%{transform:translate(0,0) scale(.3)}16%{transform:translate(var(--x),var(--y)) rotate(var(--r))}100%{transform:translate(calc(var(--x)*1.25),120vh) rotate(calc(var(--r)*3))}}
+.best #tier span{animation:hop .5s steps(6) var(--d) 2}@keyframes hop{50%{transform:translateY(-14px)}}
+}
+#skip{flex:none}
+#copytext{font-size:max(16px,1em)}
+</style></head><body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<section id="home">
+  <h1 aria-label="Clipillion"><span>C</span><span>L</span><span>I</span><span>P</span><span>I</span><span>L</span><span>L</span><span>I</span><span>O</span><span>N</span></h1>
+  <p>7 AI safety prompts, 25 seconds each. Rarer answers send you further downhill.</p>
+  <div id="dock">
+    <ul id="how" class="cut" hidden><li>Name one thing that fits the prompt before time runs out.</li><li>Use the technical term or just describe it. Same points.</li><li>Obvious answers earn 10. The rarest are worth 100.</li><li>Gradient descent is how AI models learn: keep stepping downhill until the error, called loss, stops falling. You start at 7.00, and each point takes off 0.01.</li><li>If it isn't accepted, try again. The first accepted answer is final.</li><li>Every other answer stays hidden until your run is over.</li><li>Unlimited never repeats a question until you have seen them all.</li><li>Niche answers are welcome: naming questions accept hundreds. Rarity is the author's estimate, not player data, and the lists still miss some fair answers.</li><li>The questions were last brought up to date on December 28, 2026.</li></ul>
+    <button id="play">Begin descent</button>
+    <div class="row"><span id="num"></span><button id="howbtn" aria-expanded="false">How to play</button><button id="free">Unlimited ∞</button><button id="snd"></button></div>
+  </div>
+</section>
+<section id="round" hidden>
+  <div id="top"><div class="cut">Loss<b id="depth">7.00</b></div><div id="pips" aria-hidden="true"></div><div class="cut">Score<b id="score">0</b></div></div>
+  <div id="card" class="cut"><small id="n"></small><h2 id="q"></h2><p id="e"></p></div>
+  <div id="bar">
+    <form id="form"><div id="dial">25</div><div id="field"><input id="box" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer" placeholder="type one answer..."><div id="fuse"></div></div><button id="go">Step</button></form>
+    <div id="under"><span id="msg" role="status"></span><button id="skip" type="button">Skip</button></div>
+  </div>
+</section>
+<section id="catch" hidden><div id="burst" aria-hidden="true"></div><div id="prize" class="pop cut" role="status"></div></section>
+<section id="end" hidden><div id="sheet"></div></section>
+<div id="lines"></div>
+<script src="more.js"></script>
+<script src="bank.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), SECS = 25, N = 7, KEY = 'tailrisk-v1', FLOOR = 7000;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+let D = {daily:null, practice:null, hist:{}, mute:false, seen:[], lap:null, wins:0}, S = null, phase = 'home', deadline = 0, tick = 0, wait = 0;
+
+/* ---- pixel art: one character per pixel ---- */
+const INK = {k:'#1a1026', s:'#eef3fc', d:'#a3afc8', c:'#7ff5d0'};
+/* The mascot is a paperclip: bars of wire on a 20 by 20 grid, with eyes inside the top loop. */
+const WIRE = [[9,1,14,1],[8,2,15,2],[7,3,8,14],[15,3,16,17],[11,8,12,14],[8,14,11,15],[3,7,4,17],[3,17,16,17],[4,18,15,18]];
+const wire = (x, y) => WIRE.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
+const CLIP = [...Array(20)].map((_, y) => [...Array(20)].map((_, x) => {
+  if (wire(x, y)) return x === 16 || y === 18 ? 'd' : 's';
+  if (y > 2 && y < 8 && x > 8 && x < 15) return y > 3 && y < 7 && (x === 10 || x === 13) ? 'c' : 'k';
+  for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (wire(x + i, y + j)) return 'k';
+  return '.';
+}).join(''));
+/* Each tier is a place on one small loss curve, from the flat top to the lowest point. */
+const TIER = {
+  0:{n:'No gradient', at:1, c:'#b9adc9', q:'Flat ground, so nothing moved.', i:'⚫'},
+  10:{n:'Plateau', at:2, c:'#ffb45e', q:'Everyone starts out here.', i:'🟠'},
+  15:{n:'Local minimum', at:6, c:'#ff8a6b', q:'It felt low, but plenty of others are stuck here too.', i:'🔴'},
+  30:{n:'Downhill', at:11, c:'#ffe45e', q:'Now you are learning.', i:'🟡'},
+  60:{n:'Steep descent', at:14, c:'#8fd0ff', q:'Not many find this slope.', i:'🔵'},
+  85:{n:'Deep valley', at:16, c:'#c3a6ff', q:'Somebody has been reading the papers.', i:'🟣'},
+  100:{n:'Global minimum', at:21, c:'#6ff0c8', q:'As low as this prompt goes.', i:'🟢'}
+};
+const CURVE = [4,4,4,4,4,5,7,7,5,4,5,6,7,8,10,11,12,12,10,10,12,14,14,12];
+const pic = n => { const T = TIER[n], y = CURVE[T.at], b = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  return `<svg viewBox="0 -3 24 20" shape-rendering="crispEdges" aria-hidden="true">${CURVE.map((h, x) => b(x, h, 1, 17 - h, '#3a2a55') + b(x, h, 1, 1, T.c)).join('')}${b(T.at - 2, y - 6, 5, 6, '#eef3fc')}${b(T.at - 1, y - 5, 1, 5, '#1a1026')}${b(T.at + 1, y - 5, 1, 4, '#1a1026')}</svg>`; };
+
+/* ---- the loss landscape, drawn at low resolution and scaled up ---- */
+const cv = $('sea'), g = cv.getContext('2d');
+let W = 200, H = 200, depth = 0, target = 0, from = 0, t0 = 0, span = 1, last = 0, ax = .5, ay = .55;
+const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+/* High loss is hot and low loss is cool, like the colour scale on a loss plot. */
+const STOPS = [[-600, 255, 214, 140], [0, 255, 172, 92], [1200, 240, 104, 92], [2600, 176, 58, 112], [4200, 84, 48, 128], [5800, 28, 58, 112], [7000, 16, 92, 104]];
+const heat = (d, m = 1) => { let i = 0; while (i < STOPS.length - 2 && d > STOPS[i + 1][0]) i++; const a = STOPS[i], b = STOPS[i + 1], k = Math.min(1, Math.max(0, (d - a[0]) / (b[0] - a[0])));
+  return `rgb(${[1, 2, 3].map(j => Math.min(255, Math.round((a[j] + (b[j] - a[j]) * k) * m))).join()})`; };
+const px = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+const disc = (c, x, y, r) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); px(c, x - w, y + j, 2 * w, 1); } };
+const clip = (x, y, s, rot) => CLIP.forEach((r, j) => [...r].forEach((c, i) => { if (!INK[c]) return; const [a, b] = rot === 1 ? [19 - j, i] : rot === 2 ? [19 - i, 19 - j] : rot === 3 ? [j, 19 - i] : [i, j]; px(INK[c], x + a * s, y + b * s, s, s); }));
+const XK = .36, XF = FLOOR * XK;                 /* sideways pixels per unit of descent, and where the lowest point is */
+const slope = x => { if (x < 0) return Math.min(x * x / 110, 70); if (x > XF) return XF * .8 - (x - XF) ** 2 / 70; const e = Math.min(1, x / 60, (XF - x) / 60); return x * .8 + (14 * Math.sin(x / 22) + 5 * Math.sin(x / 9)) * e; };
+const spot = () => { const small = innerWidth <= 700; return {home:[.5, .56], round:small ? [.5, .93] : [.88, .66], sink:[.42, .5], card:small ? [.5, .93] : [.88, .66], end:small ? [.5, 1.4] : [.94, .5]}[phase] || [.5, .5]; };
+function size() { const P = innerWidth < 600 ? 3 : 4; W = cv.width = Math.ceil(innerWidth / P); H = cv.height = Math.ceil(innerHeight / P); paint(performance.now()); }
+function paint(t) {
+  const s = t / 1000, bx = depth * XK, gy = slope(bx), cx = bx - ax * W, cy = gy - ay * H;
+  for (let y = 0; y < H; y += 5) px(heat(depth - 600 + 1000 * y / H), 0, y, W, 5);
+  const sy = H * .3 - depth * .06; if (sy > -20) { disc('#fff0c2', W * .8, sy, 15); disc('#fffbe8', W * .8, sy, 11); }
+  if (depth > 2600) for (let i = 0; i < 40; i++) px(i % 3 ? '#ffffff55' : '#ffffffaa', hash(i) * W, hash(i + 40) * H * .5);
+  for (let r = 0; r < 6; r++) {                  /* ridge lines behind, each one a slice of the surface */
+    const base = H * (.36 + r * .1), move = cx * (.1 + r * .08), amp = 9 + r * 3, fill = heat(depth + 300 + r * 380, .92 - r * .09), edge = heat(depth + r * 300, 1.25 - r * .06);
+    for (let x = 0; x < W; x += 2) { const u = (x + move) / (16 + r * 3), h = base - amp * (Math.sin(u + r * 2.1) + .6 * Math.sin(u * .43 + r * 5) + .3 * Math.sin(u * 2.3 + r)); px(fill, x, h, 2, H); px(edge, x, h, 2, 1); }
+  }
+  for (let i = 0; i < 22; i++) {                 /* small arrows drifting downhill */
+    const x = ((hash(i + 9) * W + s * 7 - cx * .7) % W + W) % W, y = ((hash(i + 60) * H + s * 6 - cy * .7) % H + H) % H; px('#ffffff59', x - 2, y, 5, 1); px('#ffffff59', x - 1, y + 1, 3, 1); px('#ffffff59', x, y + 2); }
+  const top = []; for (let x = 0; x < W; x += 2) top.push(Math.round(slope(x + cx) - cy));
+  const dark = heat(depth + 700, .3), rim = heat(depth - 300, 1.2), ring = heat(depth + 200, .62);
+  top.forEach((y, i) => { if (y < H) { px(dark, i * 2, Math.max(0, y), 2, H); px(rim, i * 2, y, 2, 2); } });
+  for (let l = Math.ceil(cy / 13) * 13; l < cy + H; l += 13) { let a = -1; for (let i = 0; i <= top.length; i++) { const inside = i < top.length && top[i] + 5 < l - cy; if (inside && a < 0) a = i; if (!inside && a >= 0) { px(ring, a * 2, l - cy, (i - a) * 2, 1); a = -1; } } }
+  const fx = XF - cx; if (fx > -20 && fx < W + 20) { const y = slope(XF) - cy; for (let i = 0; i < 6; i++) px('#6ff0c833', fx - 10 + i * 1.5, y - 8 - i * 9, 20 - i * 3, 9); disc('#6ff0c8', fx, y - 5, 5); disc('#ffffff', fx, y - 5, 2); }
+  if (S && phase !== 'home') { let c = 0; S.res.forEach((r, i) => { const n = ptsOf(S, i); c += n; if (!n || c * 10 > depth + 5) return; const x = c * 10 * XK - cx, y = slope(c * 10 * XK) - cy; if (Math.abs(c * 10 - depth) < 20 || x < -9 || x > W) return; px('#fff', x, y - 13, 1, 13); px(TIER[n].c, x + 1, y - 13, 7, 5); }); }
+  const moving = depth !== target, b = ax * W - 20, y = gy - cy - 37;
+  if (moving) for (let i = 0; i < 12; i++) { const k = (s * 2.2 + hash(i)) % 1, x = b + 4 - k * 46, w = slope(x + cx) - cy; px(i % 2 ? '#fff6cc' : rim, x, w - 2 - Math.sin(k * 3.1) * (5 + 9 * hash(i + 3)), 2, 2); }
+  clip(Math.round(b), Math.round(y - (moving ? 0 : Math.max(0, Math.sin(s * 2.4)) * 1.4)), 2, moving ? Math.floor(bx / 16) % 4 : 0);
+}
+function frame(t) {
+  requestAnimationFrame(frame); if (t - last < 33) return; const ease = 1 - Math.exp((last - t) / 160); last = t;
+  const [gx, gyy] = spot(); ax += (gx - ax) * ease; ay += (gyy - ay) * ease;
+  if (depth !== target) { const k = Math.min(1, Math.max(0, (t - t0) / span)); depth = k === 1 ? target : from + (target - from) * k * k * (3 - 2 * k); }
+  paint(t);
+}
+function settle() { [ax, ay] = spot(); depth = target; paint(0); }
+function dive(m) { from = depth; target = m; t0 = performance.now(); span = Math.max(1, m < depth ? 900 : 700 + (m - depth) * 1.3);
+  if (calm.matches) { settle(); return 0; } return m === from ? 250 : span; }
+
+/* ---- sound ---- */
+let ac = null;
+function beep(...notes) { if (D.mute) return; try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume();
+  notes.forEach((f, i) => { const o = ac.createOscillator(), v = ac.createGain(), at = ac.currentTime + i * .09; o.type = 'square'; o.frequency.value = f; v.gain.setValueAtTime(.035, at); v.gain.exponentialRampToValueAtTime(.0001, at + .13); o.connect(v).connect(ac.destination); o.start(at); o.stop(at + .14); }); } catch {} }
+
+/* ---- saved state and the daily set ---- */
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} };
+const today = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 28)) / 864e5); };
+function shuffled(list, seed) {
+  const a = [...list]; let s = seed >>> 0;
+  const rnd = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/* One fixed order, cut into blocks of three days and reshuffled only inside each block, so every prompt
+   comes up once per cycle and never returns within a week (with 63 or more prompts). */
+function dailyIds(day) {
+  const per = Math.floor(BANK.length / N), cycle = Math.floor(day / per), k = day - cycle * per, order = shuffled(BANK.map(p => p.id), 31482), out = [];
+  for (let b = 0, n = Math.floor(per / 3) || 1; b < n; b++) out.push(...shuffled(order.slice(b * 3 * N, b === n - 1 ? undefined : (b + 1) * 3 * N), cycle * 7919 + b * 101 + 17));
+  return out.slice(k * N, k * N + N);
+}
+const ptsOf = (o, i) => o.res[i].a < 0 ? 0 : BANK[o.ids[i]].a[o.res[i].a].pts;
+const total = o => o.res.reduce((n, r, i) => n + ptsOf(o, i), 0);
+const loss = n => (7 - n / 100).toFixed(2);
+
+/* ---- screens ---- */
+function show(name) { phase = name; clearInterval(tick); clearTimeout(wait);
+  $('home').hidden = name !== 'home'; $('round').hidden = name !== 'round'; $('catch').hidden = name !== 'card' && name !== 'win'; $('catch').classList.toggle('won', name === 'win'); $('end').hidden = name !== 'end'; if (calm.matches) settle(); }
+function home() {
+  S = null; const day = today(), o = D.daily && D.daily.day === day ? D.daily : null;
+  $('play').textContent = !o || !o.res.length ? '▼ Begin descent ▼' : o.res.length < N ? '▼ Resume descent ▼' : 'See your training run';
+  let run = 0, d = D.hist[day] != null ? day : day - 1; while (D.hist[d] != null) { run++; d--; }
+  $('num').textContent = `Run #${day + 1}` + (run ? `, ${run} day streak` : '');
+  $('snd').textContent = D.mute ? 'Sound off' : 'Sound on';
+  show('home'); dive(0);
+}
+function start(mode) {
+  const day = today();
+  if (mode === 'daily') { if (!D.daily || D.daily.day !== day) D.daily = {mode, day, ids:dailyIds(day), res:[]}; }
+  else if (!D.practice || D.practice.res.length >= N) {
+    if (lapDone()) return win(false);
+    /* No prompt comes back until every one has been seen. The next few daily runs come after the others, with tomorrow's
+       and an unplayed one for today last of all. After that, the ones seen longest ago return first, loosely shuffled. */
+    const done = D.daily && D.daily.day === day && D.daily.res.length >= N, now = done ? [] : dailyIds(day), next = dailyIds(day + 1), soon = [2, 3, 4].flatMap(k => dailyIds(day + k));
+    const rank = i => { const at = D.seen.indexOf(i), age = at < 0 ? soon.includes(i) ? 1 : 0 : 10 + Math.floor(at / 21); return age + (i in D.lap ? 1000 : now.includes(i) ? 500 : next.includes(i) ? 400 : 0); };
+    D.practice = {mode, ids:shuffled(BANK.map(p => p.id), Math.random() * 2 ** 32).sort((a, b) => rank(a) - rank(b)).slice(0, N), res:[]};
+  }
+  S = D[mode]; S.id = S.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`; save(); beep(330, 247, 196); S.res.length < N ? ask() : finish();
+}
+function ask() {
+  const i = S.res.length, p = BANK[S.ids[i]];
+  D.seen = [...D.seen.filter(k => k !== p.id), p.id]; if (!(p.id in D.lap)) D.lap[p.id] = 0; save();
+  $('n').textContent = `Step ${i + 1} of ${N}`; $('q').textContent = p.q; $('e').textContent = p.e;
+  $('depth').textContent = loss(total(S)); $('score').textContent = total(S);
+  $('pips').innerHTML = S.ids.map((_, k) => `<i class="${k < i ? 'on' : k === i ? 'now' : ''}"></i>`).join('');
+  $('box').value = ''; $('msg').textContent = ''; guess = null;
+  show('round'); if (target !== total(S) * 10) dive(total(S) * 10);
+  deadline = Date.now() + SECS * 1000; time(); tick = setInterval(time, 100); $('box').focus({preventScroll:true});
+}
+/* Typed answers are kept only in the player's browser. */
+const note = (typed, got, ok) => { D.log = [...(D.log || []), {r:S.id, q:S.ids[S.res.length], typed, got, ok:!!ok, at:Date.now()}].slice(-300); save(); };
+async function copyText(s, done) {
+  try { await navigator.clipboard.writeText(s); $('said').textContent = done; }
+  catch { let a = $('copytext'); if (!a) { a = document.createElement('textarea'); a.id = 'copytext'; a.readOnly = true; $('acts').after(a); } a.value = s; a.setAttribute('aria-label', 'Text to copy'); a.select(); $('said').textContent = 'Copy the text below'; }
+}
+let lastSec = 0, guess = null;                /* guess: a match the player still has to confirm */
+function time() {
+  const left = Math.max(0, deadline - Date.now()), sec = Math.ceil(left / 1000), k = left / SECS / 1000;
+  $('dial').textContent = sec; $('dial').style.setProperty('--t', k * 100 + '%'); $('fuse').style.transform = `scaleX(${k})`; $('bar').classList.toggle('late', sec <= 5);
+  if (sec !== lastSec && sec <= 5 && sec) beep(520); lastSec = sec;
+  if (!left) guess && guess.typed === $('box').value.trim() ? lock(guess.hit, guess.typed) : lock(-1, '');
+}
+function submit(e) {
+  e.preventDefault(); if (phase !== 'round') return;
+  const typed = $('box').value.trim();
+  if (!typed) return;
+  const m = match(BANK[S.ids[S.res.length]], typed);
+  if (m.hit != null && (!m.ask || (guess && guess.typed === typed))) return lock(m.hit, typed);
+  if (m.ask) {
+    guess = {hit:m.hit, typed}; beep(392); note(typed, 'asked: ' + BANK[S.ids[S.res.length]].a[m.hit].name);
+    $('msg').textContent = `Did you mean "${BANK[S.ids[S.res.length]].a[m.hit].name}"? Step again for yes, or reword it.`; return;
+  }
+  note(typed, m.near != null ? 'so close' : 'not on the list');
+  $('msg').textContent = m.near != null ? 'So close. Be a little more specific.' : 'Not on the list. Try another.';
+  beep(160, 120); $('form').classList.remove('no'); void $('form').offsetWidth; $('form').classList.add('no'); $('box').select();
+}
+function lock(a, typed) {
+  if (phase !== 'round') return;
+  const rest = $('box').value.trim(), last = (D.log || []).at(-1);
+  if (a >= 0) note(typed, BANK[S.ids[S.res.length]].a[a].name, true);
+  else if (rest && !(last && last.r === S.id && last.q === S.ids[S.res.length] && last.typed === rest)) note(rest, 'not sent in time');
+  S.res.push({a, typed, name:a >= 0 ? BANK[S.ids[S.res.length]].a[a].name : ''}); if (S.mode === 'daily' && S.res.length === N) D.hist[S.day] = total(S); save();
+  const i = S.res.length - 1, p = BANK[S.ids[i]], me = p.a[a], n = ptsOf(S, i), T = TIER[n];
+  D.lap[p.id] = Math.max(D.lap[p.id] || 0, n); save();
+  const own = me && !norm(typed).includes(norm(me.name));
+  show('sink'); const ms = dive(total(S) * 10); if (n) beep(300, 240, 190, 150);
+  wait = setTimeout(() => {
+    $('prize').style.setProperty('--c', T.c);
+    $('prize').innerHTML = `${pic(n)}<div id="tier">${T.n}</div>` + (me ? `<div id="name">"${esc(me.name)}"</div><div id="gain"><b>+${n} pts</b>, loss down ${(n / 100).toFixed(2)}</div>` : `<div id="gain">+0 pts, loss stuck at ${loss(total(S))}</div>`)
+      + `<div id="quip">${own ? `You said "${esc(typed)}". That counts.` : T.q}</div><button id="next">${S.res.length < N ? 'Next' : 'See results'}</button>`;
+    $('next').onclick = next;
+    show('card'); celebrate(n === 100); n === 100 ? 0 : n >= 85 ? beep(392, 523, 659, 784) : n ? beep(392, 523) : beep(196, 147);
+    $('next').focus({preventScroll:true});      /* waits for the button, Enter or Space */
+  }, ms);
+}
+/* The celebration for a 100-point answer. Other results clear it. */
+function celebrate(on, title = TIER[100].n) {
+  $('catch').classList.toggle('best', on); $('burst').innerHTML = ''; if (!on) return;
+  const colors = ['#6ff0c8', '#ffe45e', '#ff8a6b', '#8fd0ff', '#c3a6ff', '#ffffff'], rnd = (a, b) => a + Math.random() * (b - a);
+  $('tier').setAttribute('aria-label', title);
+  $('tier').innerHTML = title.split(' ').map((w, j) => `<span style="white-space:nowrap;animation:none">${[...w].map((c, i) => `<span style="--k:${colors[(i + j) % 5]};--d:${(i + j * 7) * 45}ms">${c}</span>`).join('')}</span>`).join(' ');
+  $('burst').innerHTML = '<div id="rays"></div>' + Array.from({length:60}, (_, i) => { const a = rnd(0, 6.283), far = rnd(.6, 1);
+    return `<svg viewBox="0 0 7 11" shape-rendering="crispEdges" style="--x:${(Math.cos(a) * far * 52).toFixed(1)}vw;--y:${(Math.sin(a) * far * 46).toFixed(1)}vh;--r:${rnd(-180, 180).toFixed()}deg;--w:${rnd(14, 30).toFixed()}px;--t:${rnd(2.2, 3.8).toFixed(2)}s;--d:${rnd(0, .25).toFixed(2)}s"><path fill="${colors[i % 6]}" d="M1 0h5v1H1zM0 1h1v9H0zM6 1h1v7H6zM1 10h3v1H1zM4 3h1v7H4zM2 3h1v5H2zM3 2h1v1H3z"/></svg>`; }).join('');
+  if (phase !== 'win') beep(392, 523, 659, 784, 659, 784, 1047, 1319);
+}
+function next() { if (phase !== 'card') return; S.res.length < N ? ask() : lapDone() ? win(true) : finish(); }
+/* D.lap holds the prompts seen since the game was last beaten, with the best score for each (null if it was seen before scores were kept). */
+const lapDone = () => BANK.every(p => p.id in D.lap);
+const lapSeen = () => BANK.filter(p => p.id in D.lap).length;
+/* Every prompt has been seen: congratulate, then let the player go on with a fresh lap. */
+function win(ran) {
+  const got = BANK.map(p => D.lap[p.id]), known = got.every(n => n != null), best = got.filter(n => n === 100).length; D.wins = (D.wins || 0) + 1; D.lap = {}; save();
+  show('win'); dive(FLOOR); $('prize').style.setProperty('--c', TIER[100].c);
+  $('prize').innerHTML = `${pic(100)}<div id="name">Congratulations, you beat</div><div id="tier"></div><div id="gain">All ${BANK.length} questions seen${D.wins > 1 ? `, ${D.wins} times over` : ''}</div>
+    <div id="quip">${known ? `You scored ${got.reduce((a, b) => a + b, 0).toLocaleString('en')} of ${(BANK.length * 100).toLocaleString('en')} points${best ? `, with ${best} global minimum${best === 1 ? '' : 's'}` : ''}. ` : ''}There is nothing new left for now. Want to keep playing? Questions will repeat, starting with the ones you saw longest ago.</div>
+    <div id="choices"><button id="more">Keep playing</button><button id="rest">${ran ? 'See results' : 'Summit'}</button></div>`;
+  celebrate(true, 'Clipillion'); beep(392, 523, 659, 784, 1047, 784, 1047, 1319, 1568);
+  $('more').onclick = () => start('practice'); $('rest').onclick = ran ? finish : home;
+  wait = setTimeout(() => $('more').focus({preventScroll:true}), 900);      /* late, so a second Enter cannot skip this screen */
+}
+function shareText() {
+  return `Clipillion ${S.mode === 'daily' ? 'run #' + (S.day + 1) : 'unlimited'}\n${total(S)}/700, loss ${loss(total(S))}\n${S.res.map((r, i) => TIER[ptsOf(S, i)].i).join('')}`;
+}
+/* Loss after every step, with a dashed line for a perfect run. */
+function curve(rows) {
+  let sum = 0; const pts = [[0, 0], ...rows.map((x, i) => [(i + 1) / 7 * 100, (sum += x.n) / 7])], line = pts.map(p => p.join(' ')).join('L');
+  return `<div id="log" role="img" aria-label="Loss fell from 7.00 to ${loss(sum)} over seven steps"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0L100 100" stroke="#b9adc9" stroke-dasharray="5 6"/><path d="M${line}L100 100L0 100Z" style="fill:#6ff0c81f"/><path d="M${line}" stroke="#ffe45e" stroke-width="4"/></svg>
+   ${[7, 3.5, 0].map((v, i) => `<em style="top:${i * 50}%">${v.toFixed(1)}</em>`).join('')}<small>dashed: perfect run</small>
+   ${rows.map((x, i) => `<i style="left:${pts[i + 1][0]}%;top:${pts[i + 1][1]}%;--c:${TIER[x.n].c}"><b>+${x.n}</b></i><u style="left:${pts[i + 1][0]}%">${i + 1}</u>`).join('')}</div>`;
+}
+/* Every answer, one per row, laid out like Krillion's catch: highest points first, A to Z within a score, the player's own marked in place. The long lists show names only. Built when a round is opened. */
+const small = n => `<svg viewBox="0 0 7 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="${TIER[n].c}" d="M1 0h5v1H1zM0 1h1v9H0zM6 1h1v7H6zM1 10h3v1H1zM4 3h1v7H4zM2 3h1v5H2zM3 2h1v1H3z"/></svg>`;
+const abc = new Intl.Collator('en', {sensitivity:'base', numeric:true});
+const sorted = x => x.p.a.map((a, k) => ({...a, k})).sort((a, b) => b.pts - a.pts || abc.compare(a.name, b.name));
+function answers(x, all) {
+  return all.map(a =>
+    `<li style="--c:${TIER[a.pts].c}"${a.k === x.r.a ? ' class="me"' : ''}>${small(a.pts)}<div><strong>${esc(a.name)}</strong>${a.k === x.r.a ? '<u>YOU</u>' : ''}${a.why && (!a.more || a.k === x.r.a) ? `<span>${esc(a.why)}</span>` : ''}</div><b>+${a.pts}</b></li>`).join('');
+}
+/* Search one round's list by name or other accepted wording. If no name fits, ask the game what it would have counted the words as. */
+function search(box, x, all) {
+  const input = box.querySelector('input'), says = box.querySelector('p'), ul = box.querySelector('ul'), li = [...ul.children], mine = box.querySelector('button');
+  const text = all.map(a => ` ${[norm(a.name), ...(a.keys || [])].join('  ')}`), count = n => `${n.toLocaleString('en')} answer${n === 1 ? '' : 's'}`;
+  ul.style.minHeight = ul.offsetHeight + 'px';      /* so the page does not jump while the list shrinks */
+  const run = () => {
+    const typed = input.value.trim(), q = norm(typed).trim(), k = plainKey(typed);
+    let on = all.map((a, i) => !q || text[i].includes(' ' + q) || (k.length > 2 && text[i].includes(' ' + k))), n = on.filter(Boolean).length;
+    says.textContent = !typed ? `${count(all.length)} count` : `${count(n)} found`;
+    if (typed && (!q || !n)) {
+      const m = q ? match(x.p, typed) : {}, a = m.hit != null && x.p.a[m.hit]; on = all.map(b => !!a && b.k === m.hit);
+      says.textContent = !a ? `"${typed}" is not on this list.` : m.ask ? `"${typed}" is not on this list by that name. The closest is:` : `"${typed}" counts as:`;
+    }
+    li.forEach((el, i) => { el.hidden = !on[i]; }); ul.scrollTop = 0;
+  };
+  input.oninput = run; run();
+  if (mine) mine.onclick = () => { input.value = ''; run(); const me = ul.querySelector('.me'); ul.scrollTop = me.offsetTop - (ul.clientHeight - me.offsetHeight) / 2; };
+}
+/* One round open at a time. */
+function toggle(btn, rows) {
+  const was = btn.getAttribute('aria-expanded') === 'true', x = rows[btn.dataset.i];
+  $('rounds').querySelectorAll('button[aria-expanded=true]').forEach(b => { b.setAttribute('aria-expanded', 'false'); b.lastElementChild.textContent = '+'; b.nextElementSibling.remove(); });
+  if (was) return;
+  btn.setAttribute('aria-expanded', 'true'); btn.lastElementChild.textContent = '-';
+  const all = sorted(x), mine = x.n > 0;
+  btn.insertAdjacentHTML('afterend', `<div class="list"><div class="find"><input type="search" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="search answers" aria-label="Search the answers">${mine ? '<button type="button">Mine</button>' : ''}</div><p role="status"></p><ul tabindex="0" aria-label="${all.length} answers that count">${answers(x, all)}</ul></div>`);
+  search(btn.nextElementSibling, x, all);
+  const r = btn.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .5) btn.scrollIntoView({block:'start'});
+}
+function finish() {
+  const t = total(S), rows = S.res.map((r, i) => ({p:BANK[S.ids[i]], r, n:ptsOf(S, i)}));
+  $('sheet').innerHTML = `<div class="head"><b>Clipillion</b><span>${S.mode === 'daily' ? `Run #${S.day + 1}` : 'Unlimited run'} complete</span></div>
+   <div class="sum">${t}<span>loss ${loss(t)}</span></div>
+   <div id="acts"><button id="copy">Share</button><button id="again">${S.mode === 'daily' ? 'Unlimited ∞' : 'New run'}</button><button id="back">Summit</button><span id="said" role="status"></span></div>
+   <p class="lap">${lapSeen() ? `${lapSeen()} of ${BANK.length} questions seen` : `All ${BANK.length} questions seen`}${D.wins ? `. Beaten ${D.wins === 1 ? 'once' : D.wins + ' times'}` : ''}<i style="--k:${lapSeen() / BANK.length || 1}"></i></p>
+   <h3>Training curve</h3>
+   ${curve(rows)}
+   <div class="part"><span>The haul</span> <small>tap for every answer</small></div>
+   <ul id="rounds">${rows.map((x, i) => `<li><button type="button" data-i="${i}" aria-expanded="false" style="--c:${TIER[x.n].c}"><i>${i + 1}</i>${small(x.n)}<div><small>${esc(x.p.q)}</small><strong>${x.n ? esc(x.p.a[x.r.a].name) : 'No answer'}</strong>${x.n && x.r.typed && norm(x.r.typed) !== norm(x.p.a[x.r.a].name) ? `<em>you typed "${esc(x.r.typed)}"</em>` : ''}</div><b>${x.n}</b><i aria-hidden="true">+</i></button></li>`).join('')}</ul>
+   <p class="note">${S.mode === 'daily' ? 'The next run opens at midnight, your time. ' : ''}Rarity is the author's estimate, not player data.</p>`;
+  show('end'); dive(t * 10); $('end').scrollTop = 0;
+  $('rounds').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) toggle(b, rows); };
+  $('copy').onclick = () => copyText(shareText(), 'Copied');
+  $('again').onclick = () => start('practice'); $('back').onclick = home; $('copy').focus({preventScroll:true});
+}
+
+/* ---- start ---- */
+$('form').addEventListener('submit', submit);
+$('skip').addEventListener('click', () => lock(-1, ''));
+$('play').addEventListener('click', () => start('daily'));
+$('free').addEventListener('click', () => start('practice'));
+$('howbtn').addEventListener('click', () => { const h = $('how'); h.hidden = !h.hidden; $('howbtn').setAttribute('aria-expanded', !h.hidden); });
+$('snd').addEventListener('click', () => { D.mute = !D.mute; $('snd').textContent = D.mute ? 'Sound off' : 'Sound on'; save(); beep(440, 660); });
+addEventListener('keydown', e => { if (phase === 'card' && !e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); } });
+addEventListener('resize', size);
+const boot = d => {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  saved = saved || (d && d.D); if (saved && saved.hist) D = {...D, ...saved};
+  D.log = (D.log || []).filter(x => BANK[x.q]);
+  /* The bank may have grown since a run was saved, so find each answer again by its name. */
+  for (const m of ['daily', 'practice']) if (D[m]) (D[m].res || []).forEach((r, i) => { const p = BANK[(D[m].ids || [])[i]]; if (!p || r.a < 0) return;
+    if (r.name && (p.a[r.a] || {}).name !== r.name) r.a = p.a.findIndex(a => a.name === r.name); if (!p.a[r.a]) r.a = -1; });
+  for (const m of ['daily', 'practice']) if (D[m] && !(D[m].ids || []).every(i => BANK[i])) D[m] = null;
+  if (!D.seen.length) for (const o of [D.practice, D.daily]) if (o) D.seen.push(...o.ids.slice(0, o.res.length).filter(i => !D.seen.includes(i)));
+  if (!D.lap) D.lap = Object.fromEntries(D.seen.map(i => [i, null]));
+  if (D.daily && D.daily.res.length === N) D.hist[D.daily.day] = total(D.daily);
+  home(); size(); if (!calm.matches) requestAnimationFrame(frame);
+};
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({D}));
+hot && hot.ready ? hot.ready(boot) : boot((hot && hot.data) || {});
+}
+</script>
+</body></html>

@@ -359,13 +359,13 @@ function curve(rows) {
    ${[7, 3.5, 0].map((v, i) => `<em style="top:${i * 50}%">${v.toFixed(1)}</em>`).join('')}<small>dashed: perfect run</small>
    ${rows.map((x, i) => `<i style="left:${pts[i + 1][0]}%;top:${pts[i + 1][1]}%;--c:${TIER[x.n].c}"><b>+${x.n}</b></i><u style="left:${pts[i + 1][0]}%">${i + 1}</u>`).join('')}</div>`;
 }
-/* Every answer, one per row, laid out like Krillion's catch: highest points first, A to Z within a score, the player's own marked in place. The long lists show names only. Built when a round is opened. */
+/* Every answer, one per row, laid out like Krillion's catch: highest points first, A to Z within a score, the player's own marked in place. Each has its explanation, if there is one. Built when a round is opened. */
 const small = n => `<svg viewBox="0 0 7 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="${TIER[n].c}" d="M1 0h5v1H1zM0 1h1v9H0zM6 1h1v7H6zM1 10h3v1H1zM4 3h1v7H4zM2 3h1v5H2zM3 2h1v1H3z"/></svg>`;
 const abc = new Intl.Collator('en', {sensitivity:'base', numeric:true});
-const sorted = x => x.p.a.map((a, k) => ({...a, k})).sort((a, b) => b.pts - a.pts || abc.compare(a.name, b.name));
+const sorted = x => x.p.a.map((a, k) => ({...a, k})).filter(a => !a.gone || a.k === x.r.a).sort((a, b) => b.pts - a.pts || abc.compare(a.name, b.name));
 function answers(x, all) {
   return all.map(a =>
-    `<li style="--c:${TIER[a.pts].c}"${a.k === x.r.a ? ' class="me"' : ''}>${small(a.pts)}<div><strong>${esc(a.name)}</strong>${a.k === x.r.a ? '<u>YOU</u>' : ''}${a.why && (!a.more || a.k === x.r.a) ? `<span>${esc(a.why)}</span>` : ''}</div><b>+${a.pts}</b></li>`).join('');
+    `<li style="--c:${TIER[a.pts].c}"${a.k === x.r.a ? ' class="me"' : ''}>${small(a.pts)}<div><strong>${esc(a.name)}</strong>${a.k === x.r.a ? '<u>YOU</u>' : ''}${a.why ? `<span>${esc(a.why)}</span>` : ''}</div><b>+${a.pts}</b></li>`).join('');
 }
 /* Search one round's list by name or other accepted wording. If no name fits, ask the game what it would have counted the words as. */
 function search(box, x, all) {
@@ -430,7 +430,7 @@ const boot = d => {
   D.log = (D.log || []).filter(x => BANK[x.q]);
   /* The bank may have grown since a run was saved, so find each answer again by its name. */
   for (const m of ['daily', 'practice']) if (D[m]) (D[m].res || []).forEach((r, i) => { const p = BANK[(D[m].ids || [])[i]]; if (!p || r.a < 0) return;
-    if (r.name && (p.a[r.a] || {}).name !== r.name) r.a = p.a.findIndex(a => a.name === r.name); if (!p.a[r.a]) r.a = -1; });
+    if (r.name && (p.a[r.a] || {}).name !== r.name) { r.a = p.a.findIndex(a => a.name === r.name); if (r.a < 0) r.a = p.a.findIndex(a => (a.keys || []).includes(plainKey(r.name))); } if (!p.a[r.a]) r.a = -1; });
   for (const m of ['daily', 'practice']) if (D[m] && !(D[m].ids || []).every(i => BANK[i])) D[m] = null;
   if (!D.seen.length) for (const o of [D.practice, D.daily]) if (o) D.seen.push(...o.ids.slice(0, o.res.length).filter(i => !D.seen.includes(i)));
   if (!D.lap) D.lap = Object.fromEntries(D.seen.map(i => [i, null]));

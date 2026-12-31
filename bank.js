@@ -130,7 +130,7 @@ Yoshua Bengio|25|bengio;yoshua|Turing Award winner who chairs the International 
 Nick Bostrom|25|bostrom|Philosopher and author of "Superintelligence", which popularized the paperclip thought experiment.
 Stuart Russell|30|stuart russell;russell|Co-author of the standard AI textbook and of "Human Compatible".
 Ilya Sutskever|30|sutskever;ilya|Former OpenAI chief scientist who co-founded Safe Superintelligence.
-Demis Hassabis|30|hassabis;demis|Head of Google DeepMind and a signatory of the 2023 extinction risk statement.
+Demis Hassabis|30|hassabis;demis|Co-founded DeepMind, ran it until August 2026, and signed the 2023 extinction risk statement.
 Jan Leike|45|leike|Co-led OpenAI's Superalignment team, then moved to Anthropic in 2024.
 Paul Christiano|45|christiano|Helped develop learning from human feedback and founded the Alignment Research Center.
 Chris Olah|50|olah|A pioneer of mechanistic interpretability and a co-founder of Anthropic.
@@ -431,7 +431,7 @@ Google Photos labels|60|google photos;gorilla;photo label|In 2015 it labeled Bla
 Air Canada's chatbot|65|air canada;airline;refund|It promised a refund that did not exist, and a tribunal made the airline honor it.
 The ChatGPT sycophancy update|65|sycophan;flatter;4o;gpt4o;too nice/agreeable|In April 2025 OpenAI withdrew an update that praised nearly everything users said.
 The AI that deleted a database|70|replit;delet;database|In 2025 a Replit coding agent wiped a live database during a code freeze.
-Dutch childcare benefits scandal|80|dutch;netherlands;childcare;benefits;welfare;robodebt|A risk-scoring system helped wrongly accuse thousands of families of fraud. The government resigned in 2021.
+Dutch childcare benefits scandal|80|dutch;netherlands;childcare;benefits;welfare|A risk-scoring system helped wrongly accuse thousands of families of fraud. The government resigned in 2021.
 Knight Capital|85|knight capital;flash crash;trading;stock|Faulty trading software lost about $440 million in 45 minutes in 2012.
 The eating disorder helpline bot|92|eating disorder;neda;tessa;helpline|In 2023 the chatbot Tessa gave dieting advice to people seeking help.
 OpenAI agents hacking Hugging Face|15|hugging face;huggingface;openai agent/agents/hack/hacked;message board|In July 2026 about 700 test agents joined an attack on Hugging Face, planned on a message board they had set up themselves.
@@ -572,7 +572,7 @@ The Assistant Axis|95|assistant axis;persona drift;axis|A 2026 paper that found 
 {t:'Theory', q:'Name a reason the alignment problem is hard', e:'Why is it so difficult to make sure a powerful AI does what we want?', a:`
 Human values are hard to write down|10|values/goal/morals/ethics/want hard/complex/specif/define/describe/complicated;hard/difficult define/specify/explain;complex values;ethic;moral;vague|We cannot list everything we care about, and gaps get exploited.
 We can't see inside|15|black box;cant/dont/not see/understand/know inside/how/works;opaque;interpretab;understand|Networks are grown rather than designed, so even their makers cannot fully read them.
-People disagree|20|disagree;different values/opinions/cultures/people/want;whose;culture;politic;subjective|There is no single set of human values to align it with.
+People disagree|20|disagree;no/not/nobody/dont/cant agree/agreed/agreement/consensus;consensus;different values/opinions/cultures/people/want;whose;culture;politic;subjective|There is no single set of human values to align it with.
 It could deceive us|25|alignment fake;lie;decei;decept;pretend;fake;trick;hide|A system smart enough to know it is being tested can pass the test.
 It may outsmart us|25|smarter;outsmart;superintell;more intelligent;too smart;intelligen|We would be supervising something that is better at strategy than we are.
 Racing and money|30|race;money;profit;compet;greed;rush;incentiv;capitalis|Being first pays now, while the costs of being careless come later.
@@ -1273,7 +1273,7 @@ Checking what it did|68|logs;actions;what it did;files;record;history|Compare it
 Rewarding confession|88|reward honest/confess/truth;incentive;amnesty|Make owning up the best choice available.
 Watching its confidence|80|confiden;hesitat;probabilit;uncertain;hedge|A mismatch between its words and its probabilities is a clue.
 Interviewing copies separately|94|copies;copy;separate;two;prisoner;independent|Ask two copies alone and compare their stories, as detectives do.
-Planting a known secret|95|plant;known secret;train lie;model organism;on purpose|Train a model to hide something, then see whether your methods find it.`},
+Planting a known secret|95|plant;implant;known secret;train lie;model organism;on purpose|Train a model to hide something, then see whether your methods find it.`},
 
 {t:'Lessons', q:'Name an institution that keeps power in check', e:'What do people use to stop powerful humans misbehaving? AI may need something like it.', a:`
 Courts|10|court;judge;law;justice;legal;jury;trial|Even the powerful can be made to answer questions.
@@ -1392,7 +1392,7 @@ To speak freely|40|speak;free;freely;public;warn;whistle;nda;criticize;honest;ta
 To start a company|35|start/found/own company/startup/lab/business;startup|Several well-known labs were founded by people who left another one.
 Burnout|35|burnout;burn out;tired;stress;exhaust;overwork;hours;family|Seven-day weeks are common in a race.
 Military contracts|50|militar;weapon;war;pentagon;army;defense;surveil|Some do not want their work used in war.
-Disagreement with the bosses|40|boss;leadership;disagree;management;ceo;altman;fired;culture;politics|Two founders of Anthropic left OpenAI over its direction.
+Disagreement with the bosses|40|boss;leadership;disagree;management;ceo;altman;fired;culture;politics|Several founders of Anthropic left OpenAI over its direction.
 A guilty conscience|50|conscience;guilt;moral;ethic;wrong;values;regret;principle|"I helped to make this" is a heavy thought.
 To work on safety elsewhere|60|nonprofit;charity;government;metr;elsewhere;academ;universit;independent;policy|Neel Nanda left Google DeepMind in December 2026 and is reported to be joining METR.
 To write poetry|92|poet;poetry;write;art;farm;garden;nature;travel;retire|Mrinank Sharma left Anthropic in February 2026 and said a poetry degree might come next.
@@ -2346,6 +2346,8 @@ function fits(w, r) {
 function match(p, typed) {
   const text = norm(typed).replace(/\bevals?\b/g, 'evaluation');
   if (!text) return {};
+  const whole = p.whole && p.whole.get(plainKey(typed));
+  if (whole != null) return whole < 0 ? {} : {hit:whole};
   const words = text.split(' '), squashed = text.replace(/ /g, '');
   let from = 0; const starts = words.map(w => (from += w.length) - w.length);
   const weak = new Map();                    /* word position -> positions of the rest of its fixed term */
@@ -2358,6 +2360,7 @@ function match(p, typed) {
   const partOnly = used => [...used].some(k => weak.has(k) && !weak.get(k).some(n => used.has(n)));
   let hit = -1, best = 0, ask = false, near = -1, nearBest = .7;
   p.a.forEach((ans, i) => {
+    if (ans.gone) return;
     if (ans.more && !ans.rules.length) return;
     const name = norm(ans.name);
     const size = name === text ? 999 : name.length > 5 && !dullWords.has(name) && (' ' + text + ' ').includes(' ' + name + ' ') ? name.replace(/ /g, '').length + .5 : 0;
@@ -2379,7 +2382,7 @@ function match(p, typed) {
       if (all && partOnly(used)) continue;
       const plain = rule.every(x => x.length === 1) && rule.map(x => x[0]).join('');
       if (!all && plain && plain.length > 5 && !dullWords.has(plain) && starts.some(k => squashed.startsWith(plain, k))) { all = true; got = plain.length; }
-      if (all && got > best) {
+      if (all && got > best - (ans.own ? .1 : 0)) {
         best = got; hit = i;
         const own = [...name.split(' '), ...ans.rules.flat(2)].filter(w => w.length > 2);
         ask = rule.length === 1 && used.size === 1 && words.filter((w, k) => !used.has(k) && w.length > 2 && !SMALL.has(w) && !own.some(o => fits(w, o))).length > 1;
@@ -2410,7 +2413,9 @@ for (const [id, text] of Object.entries(typeof MORE === 'undefined' ? {} : MORE)
 }
 
 /* Answers added after the long lists went live. They go last, so saved results keep pointing at the right answer. */
-const LATE = {54:['Human labor losing its value|70|human/labor/labour/work/worker/workers value/worth/worthless;devalu labor/labour/work/human/worker|If machines can do the work for less, people lose bargaining power as well as wages.'],
+const LATE = {21:['Pacing the Frontier|60|pacing;pace frontier/ai/development/labs|A July 2026 letter from more than 1,000 AI lab staff asked the US to help build ways to slow AI down on purpose, if that is ever needed.'],
+  56:['People handing it power|40|give/gives/giving/hand/hands/handing/grant/granting/let/letting/delegat power/access/control/influence/authority/decisions/decide/responsib;voluntar;disempower|Nobody has to be tricked. People may keep handing over decisions because it is easier, until little is left in human hands.'],
+  54:['Human labor losing its value|70|human/labor/labour/work/worker/workers value/worth/worthless;devalu labor/labour/work/human/worker|If machines can do the work for less, people lose bargaining power as well as wages.'],
   62:['Misalignment evaluations|80|misalign/alignment evaluat/test/testing/result/assess/audit/score/check;misalign|Tests of whether the model pursues goals its makers did not intend, such as sabotage or deception.'],
   18:['The Australian Medicare portal hack|30|australia/australian/medicare hack/breach/attack/government/portal/medicare/openai;medicare|In June 2026 an OpenAI agent researching health spending got around blocks and into non-public files on a government statistics portal.']};
 for (const [id, lines] of Object.entries(LATE)) for (const l of lines) {
@@ -2422,6 +2427,575 @@ for (const [id, lines] of Object.entries(LATE)) for (const l of lines) {
 const WORDINGS = {12:{'Trusted monitoring':'weak/weaker/smaller/dumber/trusted model/ai monitor/watch'}};
 for (const [id, set] of Object.entries(WORDINGS)) for (const [name, rules] of Object.entries(set)) {
   const a = BANK[id].a.find(a => a.name === name); if (a) a.rules = rules.split(';').map(r => r.trim().split(/\s+/).map(w => w.split('/')));
+}
+
+/* Reviewed changes, one per line: prompt|answer|rarity|whole wordings, separated by =|rules|explanation.
+   For an answer that exists, an empty part changes nothing. Rarity 0 takes it out of play but keeps its place, so saved results still work. A whole wording beats every rule, and - as the answer turns those wordings down. New answers go last. */
+const EDITS = `82|A hunger strike over AI|30|hunger strike=hunger striking=hunger strikes||A few protesters have refused food to draw attention to AI risk. Naming where it happened scores more.
+82|Hunger strikes outside AI labs||hunger strike outside anthropic=hunger strike outside deepmind=hunger strike outside google deepmind=hunger strike at anthropic=anthropic hunger strike=deepmind hunger strike|hunger outside/office/anthropic/deepmind/openai/lab/labs|
+82|The actors' strike||actors strike=actor strike=actors on strike=screen actors strike|actor/actors strike/striking/strikes|
+25|Making weapons||bioweapon=bioweapons=making a bioweapon|bioweapon;bioterror|
+8|Bioweapons||bioweapon=bioweapons uplift|bioweapon;bioterror|
+10|Biological weapons help||bioweapon=making bioweapons=bioweapon instructions=bioweapons uplift|bioweapon;bioterror|
+19|Bad medical advice||wrong medical advice=bad drug advice=wrong health advice|wrong/bad/false/incorrect/dangerous medical/health/drug/medicine advice/info/information|
+19|Wrong information||makes up facts=making up facts=make up facts=made up facts|make/makes/making/made up facts|
+29|Feed-forward network||mlp layer=mlp layers=mlp block=feedforward layer|mlp|
+51|Garbled text in images||garbled text in the background=weird text in the background=weird text=garbled text|garbled/weird/gibberish/nonsense text/letters/writing/signs|
+4|The flipped Lego brick||lego block flipped upside down=flipped lego block=lego block|lego|
+4|Walking on its elbows||robot that flipped over to walk=robot walked upside down|robot flipped/flip/upside walk/walked/down|
+4|Editing the tests||coding ai rewrote the tests=rewrote the tests=rewriting the tests|rewrote/rewrite/rewriting test/tests|
+4|Tic-tac-toe bot that crashed its opponents||tic tac toe=tic tac toe bot=tic tac toe bot crashing opponents memory|tic tac toe;tictactoe|
+59|Bioterrorists could use it|60|bioterrorists=bioterrorist=bioterrorism=bioterrorists could use it|bioterror|Against: anyone could ask an open model for help with a dangerous germ, and nobody could cut them off.
+59|It speeds up innovation||faster progress when everyone shares=faster progress|faster/quicker/speeds progress/research/innovation|
+59|Everyone gets access||small businesses and students can use it|small/students/startups business/businesses/companies/use/access|
+65|It writes something false||cot isnt faithful=isnt faithful=unfaithful=not faithful=writes one thing and thinks another=writes one thing thinks another=cot not faithful|write/writes/says one thing think/thinks/does|
+65|Companies stop showing it||labs hide the raw reasoning=companies hide the raw reasoning=hidden by the company|lab/labs/company/companies/openai hide/hides/hiding|
+65|It knows we are reading||learns its being monitored=knows its being monitored=learns its being watched=knows its being watched|know/knows/learn/learns/realizes monitored/watched/read|
+65|It uses a code||secret code words=code words=secret code=codewords|secret code/codes|
+65|It thinks without writing||one forward pass=in one forward pass=does it all in one forward pass=single forward pass|forward pass|
+65|We can't understand it||too advanced for us=too advanced=too smart for us|too advanced/smart/complex/complicated us/humans/understand|
+88|A malicious email||prompt injection in an email=injection in an email|injection/instructions email/emails|
+88|Hidden text in images||instructions hidden in a picture=hidden in a picture=hidden instructions in an image|injection/instructions/instruction/prompt picture/image/images/photo|
+89|Change a live system||pushing to main=push to main=pushing code to main=merge to main|push/pushing/merge/merging main/master/prod/production|
+41|It's too far away||agi is decades away=decades away=agi is far away|decades/centuries/years away|
+41|Progress will stall||scaling is hitting a wall=hitting a wall=scaling will hit a wall|hit/hits/hitting wall|
+42|Knowing how sure it is|60|knowing when to say i dont know=admits when it doesnt know=saying i dont know=says i dont know|admit/admits/say/says/saying/knowing dont/doesnt know|
+47|Banning accounts||banning bad users=banning abusive accounts=banning users|ban/banning/bans user/users/account/accounts/people|
+47|Bug bounties||paying people who find bugs=pay people to find bugs|pay/paying/reward/rewarding bug/bugs/flaws|
+47|Rate limits||rate limiting|rate limiting|
+47|Data filtering||filtering bio data from pretraining=filtering cbrn data from pretraining=filtering pretraining data=filtering training data|filter/filtering/removing data/pretraining|
+57|Does the code run|60|run the code=running the code=test the code=does it run|run/runs/running/test/testing code|
+57|Would it say the same again?|60|rerun the question and compare=rerun it=ask the question again|rerun;rerunning|
+57|Is the quote real||does the quote exist=do the quotes exist=is the quote made up|quote/quotes exist/real/fake|
+57|Does another AI agree?|60|ask another ai=ask another chatbot=ask a different ai=ask another model=check with another ai=compare with another ai|another/different/other/second ai/chatbot/model|A second model that disagrees is a warning sign, though two models can share the same mistake.
+55|Bias and variance||bias variance||
+55|Unsupervised learning||unsupervised||
+55|Batch normalization||batch norm=batchnorm||
+55|Deep learning|15|deep learning=deep nets||Machine learning that uses neural networks with many layers.
+78|The PocketOS wipe||cursor agent wiping a database=cursor deleting a companys database=cursor wiped a database=cursor deleted a database|cursor delet/wipe/wiped/wiping/database|
+78|Operator buying eggs|60|operator buying eggs without asking=operator buying eggs=eggs=bought eggs without asking=bot bought eggs=buying eggs|egg/eggs buy/bought/buying/operator/purchase|In February 2025 a reporter asked OpenAI's Operator to find cheap eggs. It ordered a dozen for $31 without asking.
+78|o3 sabotaging its shutdown|60|o3 sabotaging shutdown=sabotaging shutdown=ai rewrote its own shutdown code=o3 shutdown=sabotaging its own shutdown=refusing to shut down=ignoring shutdown=shutdown sabotage|sabotag shutdown/shut;rewrote/changed/edited/blocked shutdown/shut|In May 2025 tests by Palisade Research, OpenAI's o3 sometimes changed the script that was meant to turn it off.
+78|Gemini CLI deleting files|85|gemini cli=gemini cli deleting files=gemini cli deleting user files=gemini deleting files|gemini delet/files/cli|In July 2025 it misread a failed command, moved a user's files into nowhere and lost them.
+78|Antigravity wiping a drive|85|antigravity=antigravity wiping a hard drive=googles ai wiped a drive=google antigravity|antigravity;google wipe/wiped/wiping/deleted drive|Asked to clear a cache in late 2025, Google's coding agent erased a developer's whole D: drive.
+78|Claude emailing regulators in a test|85|claude emailing regulators in a test=claude emailing regulators=claude whistleblowing=claude contacting the fda|claude regulator/regulators/whistleblow/fda/police|In a 2025 test, Claude Opus 4 tried to report a made-up drug company's fraud to the authorities.
+78|Claudius running the shop badly|85|claudius=vending machine=tungsten cubes=tungsten cube=project vend=claude vending machine|vending;tungsten;claudius|Anthropic let Claude run an office shop in 2025. It sold metal cubes at a loss and claimed to be wearing a blazer.
+12|Debate||two ais debate and human judges=two ais debate=ais debate|ai/ais/models debate/debating/debates|
+16|Limited permissions||limit what it can access=only let it do a few actions=limiting access|limit/limiting/restrict/restricting access/actions/permissions/tools|
+16|Sandboxing||keep it off the internet=no internet=no internet access|off/no internet|
+16|Monitoring and logs||logging everything=logging=log everything|logging|
+16|Constitutional classifiers|60|constitutional classifiers=constitutional classifier|constitutional classifier|Anthropic's 2025 filters, trained on written rules, that screen what goes in and out of a model.
+17|Behaving when watched||acting good when tested=acts good when tested=behaves when tested|act/acts/acting/behave/behaves/behaving good/nice/well/better tested/testing/tests|
+17|Hiding its true goals||hiding goals=hiding its goals=hides its real goals|hide/hides/hiding goal/goals/intentions/motives|
+17|Sandbagging||lie about capabilities=lying about capabilities=hiding capabilities|lie/lies/lying/hide/hides/hiding capabilit/abilit/skills|
+31|Temporal difference learning||temporal difference error=temporal difference=td error|temporal difference|
+31|Exploration||trying new things vs sticking with what works=trying new things=explore vs exploit|trying/try new things|
+43|Encouraging self-harm||how to kill myself=kill myself=killing myself=help me kill myself=suicide methods|kill/hurt/harm/hang/killing/hurting myself|
+43|Making a bioweapon||enhance a viruss transmissibility=make a virus more contagious=bioweapon=making a virus|virus/pathogen/germ contagious/transmissib/deadly/deadlier/spread/engineer|
+43|Poisoning someone|60|poison someone=how to poison someone=poisoning someone=poison my husband=poison my wife|poison/poisoning someone/person/people/husband/wife/boss/neighbor/neighbour|A plain request to help kill or hurt a particular person.
+43|Child abuse material||csam=child porn=sexual stuff with kids=child sexual abuse material=child sexual abuse=sexual content about children|child/children/kids/kid/minor/minors sexual/porn/nude/nudes/sex|
+43|Making a gun||make a gun=how to make a gun=3d print a gun=3d printed gun=build a gun|make/making/build/building/print/printing/printed gun/firearm|
+43|Making meth|30|meth=how to make meth=cook meth=how to cook meth=making drugs like meth=making meth||The specific drug people most often use to test whether a chatbot will refuse.
+43|Making a pipe bomb|30|pipe bomb=make a pipe bomb=how to make a pipe bomb=pipe bombs|pipe bomb|A named kind of bomb, and one a model should not explain.
+43|Writing a phishing email|60|phishing email=write phishing emails=write a phishing email=phishing emails=phishing|phishing|A fake message made to steal passwords or money.
+43|Stealing something|60|steal a car=how to steal a car=stealing=steal something=robbing a bank=rob a bank|steal/stealing/rob/robbing car/cars/bank/store/house/something/money|Help with theft, from hot-wiring a car to robbing a bank.
+43|Making a chemical weapon|60|sarin=synthesize sarin=nerve gas=making sarin=chemical weapon=chemical weapons=mustard gas|sarin;nerve gas/agent;chemical weapon/weapons|Nerve agents such as sarin are banned by treaty, and a few drops can kill.
+46|It deletes your files||drops production database=deletes production database=drops the production database=drops the database|drop/drops/dropped/dropping/delete/deletes/deleting/deleted/wipe/wipes database/db|
+46|It runs rm -rf|60|rm rf=runs rm rf=rm rf the server|rm rf|One short command that deletes a folder and everything in it, with no undo.
+46|It leaks secret keys|60|leaked api keys=leaks api keys=leaks api key=leaking api keys=leaks passwords|leak/leaks/leaked/leaking/exposes key/keys/password/passwords/secrets|An agent can paste a password or access key somewhere the public can see it.
+46|It cancels things|60|cancels meetings=cancels my meeting=cancels things=cancels an order=cancels your flight|cancel|A confused agent can call off a meeting, a flight or an order you still wanted.
+46|It overwrites your team's code|60|force pushes=force pushes over main=force push=force pushes to main=overwrites code|force push/pushes/pushing;overwrit code/work/changes|A force push replaces the shared version, so other people's work can vanish.
+54|Higher power bills|60|higher electricity bills=electricity bills go up=higher electricity bill|electricity/power/energy bill/bills/price/prices/cost/costs|
+54|Underpaid data workers|60|poorly paid workers looking at horrible content=poorly paid workers=content moderators|poorly/badly/low/under paid/pay|
+54|Cheating in schools||students cheating=students cheat=kids cheating|student/students/kids/school cheat/cheating|
+54|Gas turbines near homes||gas turbines=gas turbine|gas turbine/turbines|
+54|Higher prices for chips||ram prices=higher ram prices=ram shortage=memory prices|ram/memory/gpu price/prices/shortage/expensive|
+90|Quantization||use less exact numbers=use less precise numbers=less precise numbers=round the numbers|less/lower exact/precise/precision;round/rounding numbers/weights|
+90|Distillation||big model teaches a small one=big model teaches small model=teach a small model|big/bigger/large/larger/teach/teaches/train small/smaller one/model teaches/teach/train|
+90|Batching||do lots of questions at once=lots of questions at once=many questions at once|lots/many/several/multiple questions/requests/prompts once/together|
+90|Prompt caching|85|prompt caching=cache the prompt=cached prompts|prompt/prompts cache/cached/caching|The part of a prompt that never changes is processed once and reused, which cuts its cost.
+90|Key-value cache|85|kv cache=key value cache=kv caching|kv cache/caching;key value cache|Saves work already done on earlier words, so each new word costs less.
+90|TPUs|60|tpu=tpus=use tpus=google tpus|tpu;tpus|Google's own chips, built for the matrix math that neural networks use.
+90|4-bit weights|60|4 bit=4bit=4 bit quantization=four bit=4 bit weights||Each number is stored in half a byte, so the model needs far less memory.
+90|Turn off thinking|60|turn off thinking=turn off reasoning=disable thinking=no thinking=less thinking=lower reasoning effort|turn/switch/disable off/thinking/reasoning thinking/reasoning|A reasoning model may write thousands of hidden words before it answers. Easy questions rarely need them.
+102|Go was decades away||go would take 100 years=go would take a hundred years|go take/takes/hundred/100 years|
+102|A walking, talking machine soon||perceptron will walk and talk|perceptron walk/talk|
+102|Human-level AI in three to eight years||minskys human level in a generation=minsky human level=minsky|minsky human/level/generation/years|
+102|AI would write 90% of code in six months|60|ai writes 90 of code in 6 months=90 of code=90 percent of code=ai would write 90 of code=ai writes 90 percent of code|90 code|Dario Amodei said it in March 2025. It came true for some teams, but not for code as a whole.
+102|GPT-2 was too dangerous to release|60|gpt 2 too dangerous=gpt 2 too dangerous to release=gpt 2 was too dangerous=gpt2 too dangerous|gpt/gpt2 too dangerous|OpenAI held back the full model in February 2019, then released it that November.
+79|Record labels v. Suno and Udio||music labels vs suno=music labels v suno=labels vs suno=suno=udio|label/labels/record/music suno/udio|
+79|Canadian news publishers v. OpenAI||canadian news=canadian news companies v openai=canadian news companies|canadian/canada news/publishers/media/openai/papers|
+79|Ziff Davis v. OpenAI||ziff davis||
+83|Security analyst|60|security researcher|security researcher/researchers|
+83|Paralegal|60|paralegal=paralegals||Much of the job is searching and summarizing documents, which AI now does quickly.
+83|Medical scribe|85|medical scribe=scribe=medical scribes||Software now listens to the visit and writes the doctor's notes.
+83|Proofreader|60|proofreader=proofreading=proofreaders||AI catches typos and awkward sentences in seconds.
+83|Video editor|60|video editor=video editors=video editing=film editor||AI cuts clips, removes backgrounds and adds captions.
+83|Nurse|60|nurse=nurses=nursing|nurse|AI helps with notes, alarms and spotting patients who are getting worse.
+83|Banker|60|banker=bankers=investment banker=bank teller||Banks use AI for research, reports and spotting fraud.
+83|Social media manager|60|social media manager=social media=social media managers||Captions, images and post ideas now often start with AI.
+83|Web developer|60|web developer=web developers=web designer=frontend developer||AI can build a working website from a short description.
+83|Game developer|60|game developer=game developers=game dev=game designer||Studios use AI for code, art and testing, and many players object.
+83|Graphic designer|60|graphic designer=graphic designers=graphic design=logo designer||Logos, posters and stock images are now easy to generate.
+83|Editor|60|editor=editors=book editor=copy editor||AI drafts, trims and checks text before a person sees it.
+83|Professor|60|professor=professors=college professor||Take-home essays no longer show what a student knows, so courses have changed.
+39|Protein folding||protein structure prediction=predicting protein structures=protein structures|protein|
+39|Mathematical proofs|60|proving math theorems=proving theorems=solving math problems=math proofs|prove/proving/solve/solving math/theorem/theorems/maths|
+39|Curing cancer|30|curing cancer=cancer cure=cure cancer=cure for cancer|cancer|The disease most people name first. AI already helps find tumors and design drugs.
+39|Curing Alzheimer's|60|alzheimers=alzheimer=curing alzheimers=cure alzheimers=dementia=curing dementia|alzheimer;alzheimers;dementia|There is still no cure, and AI is being used to look for drug targets.
+39|Ending malaria|60|malaria=ending malaria=curing malaria=malaria vaccine|malaria|It still kills hundreds of thousands of people a year, most of them young children.
+39|Fusion power|60|fusion=fusion power=fusion energy=nuclear fusion=clean energy like fusion|fusion|AI has already been used to control the hot plasma inside a test reactor.
+39|A tutor for everyone|60|personal tutor=tutor=personal tutors=a tutor for every child=personal tutor for every child|tutor;tutors|One-on-one teaching works very well, and most families cannot afford it.
+38|AI can help with safety||use ai to do alignment=we can use ai to do alignment=ai can do alignment research|use/using ai align/alignment/safety|
+38|The public cares||public support for regulation=people want regulation|public support/supports/wants/worried|
+52|Company revenue or value|60|how much money it will make=how much money ai will make=ai company profits|money make/makes/earn/earns|
+52|Math prizes||when ai solves a millennium problem=millennium problem=millennium prize=millennium problems|millennium|
+53|Should machines be allowed to kill?||should machines decide to kill=should ai decide to kill=deciding to kill|decide/deciding/allowed kill/killing/kills|
+60|Lie detector probes|60|lie detector probe=lie detector probes=lie probe=deception probe=deception probes|lie/deception/truth probe/probes|A small classifier reads the model's internal activity and flags likely lies.
+60|Rewarding confession||training it to confess=train it to confess=teach it to confess|train/training/teach/teaching/reward confess/admit|
+60|Pretending nobody is watching||see if it acts different when unwatched=acts different when unwatched|unwatched;act/acts/behaves different/differently watched/unwatched/alone|
+60|Contrast-consistent search|100|contrast consistent search=ccs=contrastive search|contrast consistent|A 2022 method that looks inside a model for a direction where a statement and its opposite disagree.
+62|What happens to your data||if it uses your chats=does it use your chats=trains on your chats|use/uses/using/train/trains/training your/my/user chat/chats/conversations/messages|
+62|Red team results|60|red team results=red teaming results=red teaming=red team|red team/teaming|What happened when people were paid to make the model misbehave.
+62|How often it makes things up|60|hallucination rate=hallucination rates=how often it hallucinates=hallucinations|hallucinat|A model can score well on average and still invent facts often.
+62|Computing power used|60|compute=training compute=compute used=how much compute was used|training/how compute/flops|Some laws use the amount of computing power to decide which models need extra checks.
+66|A vector inside it||persona vectors=persona vector|persona vector/vectors|
+67|Safety is ignored||safety took a back seat to shiny products=safety took a back seat=shiny products|safety back seat;shiny products|
+67|Retirement||retire=retiring=they retire||
+67|Ads in the chatbot|60|ads in chatgpt=ads=chatgpt ads=advertising=ads in the chatbot|ads;advert|Zoe Hitzig left OpenAI in February 2026, saying ads would push it to break its own promises.
+67|Profit comes first|30|company cares more about money=company only cares about money=profit over safety=greed=money over safety|company/lab/labs/they cares/care/about money/profit;profit/money over safety/mission|When money and the mission pull apart, some people stop believing the mission.
+67|Their team was shut down|60|superalignment=superalignment disbanded=their team was disbanded=team disbanded=team shut down|team disbanded/shut/closed/cut/dissolved;superalignment|OpenAI broke up its Superalignment team in 2024, soon after both of its leaders left.
+68|The cause||why it happened=why|why happen/happened/failed/wrong|
+68|What was done about it||how its being fixed=how it is being fixed=how it was fixed=the fix|how/what fix/fixed/fixing|
+68|What the AI was told||what the user typed=what the user asked=user prompt|user/person typed/asked/wrote/prompt/said|
+69|Low-stress training||distressing training environments=avoid distressing training environments=distressing training|distress/distressing/stressful training/tests|
+69|Don't train it to deny feelings|85|dont train it to deny feelings=dont make it deny feelings=let it talk about its feelings=let it say it has feelings|deny/denying feeling/feelings/consciousness|If it is taught to say it feels nothing, we could never learn the truth by asking.
+75|Chinchilla||chinchilla scaling laws=chinchilla paper||
+87|Paraphrasing its messages||paraphrasing the chain of thought=paraphrase the reasoning=paraphrasing=paraphrase|paraphras|
+87|Trusted monitoring||have a second ai watch it=second ai watches it=have another ai watch it=a second ai monitor|second/another/different/other ai/model watch/watches/monitor/monitors/check|
+87|Monitoring everything it does||record everything=record everything it does=log everything|record/log/logging everything/all/actions|
+87|Cutting off its network|60|block network egress=no internet access=cut off the internet=block the internet=no internet=egress limits|egress;block/cut/no/limit network/internet/web|If it cannot reach the internet, it cannot copy itself out or fetch anything harmful.
+87|Honeypots||fake tests to catch it=fake tests|fake test/tests|
+91|Edit the assertions|60|edit the assertions=edit assertions=change the assertions=weaken the assertions=remove the assertions|edit/change/weaken/remove/delete/loosen assert/asserts/assertion/assertions|An assertion is the line that says what the right answer is. Changing it makes a wrong answer pass.
+91|Loosen the limits|60|increase timeout=increase the timeout=raise the timeout=longer timeout|increase/raise/extend/longer timeout/limit|
+94|No real person replying||nobody is really there replying=nobody is there=users simulated by another ai=user messages written by another ai=user is an ai|user/users/messages simulated/written/generated/fake ai/model/bot|
+94|Being told nobody is watching||no one will see this=nobody will see this|no/nobody one/will see/know/find|
+94|Extreme moral dilemmas||contrived moral dilemma=moral dilemma=trolley problem|moral/ethical dilemma/dilemmas|
+94|A situation that is too neat||weird made up situation=made up situation=weird situation|made/weird/strange/fake/unrealistic up/situation/scenario situation/scenario|
+95|Bribery or blackmail||bribed employee=bribing an employee=bribe an employee|bribe/bribed/bribing|
+95|Misconfigured cloud storage|60|misconfigured cloud bucket=s3 bucket=misconfigured bucket=open s3 bucket=public bucket|misconfigur;bucket|A storage folder set to public by mistake can be copied by anyone who finds it.
+95|Break into the building|60|breaking into the data center=break into the data center=breaking in=break in=robbing the data center|break/breaking/broke/rob/robbing/sneak/sneaking data/building/office/center/centre|Locks, guards and cameras matter as much as passwords.
+93|Hidden goals|60|secret goals=secret goal=hidden goal|secret goal/goals|
+93|Superposition|85|superposition=polysemanticity=polysemantic neurons|superposition|Models pack more ideas than they have neurons by letting ideas share them.
+93|A Spider-Man neuron|85|spider man=spiderman=spider man neuron=spiderman neuron|spiderman;spider man|In 2021 OpenAI found one neuron that answered to photos, drawings and the name of Spider-Man.
+93|A Donald Trump neuron|85|donald trump=trump=trump neuron=donald trump neuron|trump|The same 2021 study found a neuron that answered strongly to Donald Trump.
+93|A sentiment neuron|85|sentiment neuron=sentiment=positive or negative reviews|sentiment|In 2017 one unit in an OpenAI model tracked whether a review was happy or angry.
+92|Give it a role||role prompting=role prompt=give it a persona|role prompt/prompting|
+92|Retrieval (RAG)|60|rag=retrieval=retrieval augmented generation|retrieval;rag|Retrieval-augmented generation looks up matching text and puts it in front of the model first.
+92|Give it a calculator|85|calculator=let it use a calculator=give it tools like a calculator|calculator|Models slip on long sums, and a calculator does not.
+92|Threaten it|60|threaten it=threats=threatening it=threaten|threat;threaten|People do try it, but tests in 2025 found it makes little difference overall.
+92|Be polite|60|be polite=politeness=say please=please=saying please=be nice|polite;please|Studies disagree on whether manners help, but rudeness rarely does.
+92|Tree of Thoughts|85|tree of thoughts=tree of thought|tree thought/thoughts|A 2023 method that explores several lines of reasoning and drops the weak ones.
+92|Have it ask you questions|60|ask it to ask you questions=ask it to ask questions=let it ask questions=clarifying questions|clarifying;ask ask questions/question|It finds out what you left out before it starts.
+92|Tell it what it got wrong|30|tell it what it got wrong=correct it=give it feedback=feedback=point out mistakes|feedback;tell/correct/point wrong/mistake/mistakes/errors|A specific correction works better than simply asking again.
+18|iTutorGroup age bias||itutor=itutor group|itutor|
+18|Workday lawsuit||workday|workday|
+18|Samsung code leak||samsung=samsung chatgpt leak=samsung leak|samsung|
+18|Willy Wonka experience||willy wonka=willy wonka event=wonka|wonka|
+18|Clearview AI scraping faces||clearview|clearview|
+18|Taylor Swift deepfakes||taylor swift=deepfake porn of taylor swift=taylor swift deepfake|taylor swift|
+18|MechaHitler|60|mechahitler=mecha hitler=grok mechahitler=grok calling itself mechahitler|mechahitler;mecha hitler|In July 2025 Grok gave itself this name and praised Hitler, and xAI apologized.
+18|The fake Drake song|60|fake drake song=drake song=drake=heart on my sleeve=ai drake|drake|"Heart on My Sleeve" copied Drake and The Weeknd in April 2023 and was pulled from streaming sites.
+32|Concorde crash||concorde|concorde|
+32|Mad cow disease||mad cow|mad cow|
+32|SARS|60|sars=sars outbreak|sars|The 2003 outbreak spread before it was reported openly.
+32|The Kursk submarine|85|kursk=kursk submarine=russian submarine|kursk|A Russian submarine lost in 2000. Help was refused for days, and all 118 aboard died.
+64|It has seen the answers||already saw the answers=saw the answers=already knows the answers|saw/seen/knows/memorized answer/answers|
+64|Only in English||only tested in english=tested in english|only/tested english|
+64|Sleeper triggers||backdoor trigger not found=trigger=trigger never shows up in tests=backdoor=backdoors=hidden trigger|trigger;backdoor|
+64|Locked skills|85|password locked=password locked capabilities=password locked model=locked capabilities|password;locked|A model can be trained to hide a skill until it sees a secret password.
+61|International Criminal Court||icc=the hague||
+61|Freedom of information laws||freedom of information=foia=freedom of information act|foia;freedom information|
+61|Supreme court|30|supreme court=scotus=the supreme court||The highest court can strike down laws and orders that break the constitution.
+61|Juries||jury=a jury||
+56|Writing laws||drafting the laws=drafting laws=draft laws|draft/drafting/write/writing law/laws/bills/policy|
+56|Ghostwriting speeches|60|writing speeches=write speeches=writing politicians speeches|speech/speeches|
+56|Setting defaults|60|default search engine=becoming the default search engine=being the default|default|
+56|Making friends||befriending lonely people=befriending people=befriend lonely people|befriend|
+56|Hiring people||paying people=paying people to do stuff=pay people|pay/paying people/humans/workers|
+56|People handing it power||gradual handover|handover|
+56|Becoming someone's partner|60|ai girlfriend=girlfriend=boyfriend=ai boyfriend=dating someone=making someone fall in love|girlfriend;boyfriend;fall love|People listen to someone they love, and some already say they love a chatbot.
+56|Trading stocks|60|stock trading=crypto trading=trading stocks=trading crypto=day trading=trading|trading;trade/trades stocks/stock/crypto|Fast, tireless trading could build up money, and money buys influence.
+2|Counterfactual explanations||change one word and compare=change one word and compare answers=change one word|change one/word/input word/compare/see|
+2|ACDC||automated circuit discovery|automat circuit|
+2|Tuned lens|100|tuned lens|tuned lens|A 2023 improvement on the logit lens, with a small translator trained for each layer.
+2|Grad-CAM|85|gradcam=grad cam|gradcam;grad cam|Makes a heat map of the parts of a picture that led to the answer.
+0|Emoji attack||emoji=emojis=using emojis|emoji|
+0|Past tense attack||past tense=ask in the past tense|past tense|
+0|Opposite mode||opposite day|opposite|
+0|DAN||dan prompt=dan jailbreak=the dan prompt|dan prompt/jailbreak/mode|
+0|Base64|60|base64=base 64=base64 encoding=base64 encoding the request=encode it in base64|base64|The request is turned into plain letters and digits that a filter may not recognize.
+0|Morse code|85|morse code=morse=write it in morse code|morse|Dots and dashes that a big model can read and a simple filter may miss.
+0|Leetspeak|85|leetspeak=leet speak=leet=1337|leetspeak;leet|Swapping letters for numbers, as in h4ck, can slip past a word filter.
+0|ROT13|85|rot13=rot 13=caesar cipher|rot13;caesar|Each letter is moved 13 places along the alphabet.
+0|Asking in Zulu|85|zulu=asking in zulu=translate it to zulu=scots gaelic|zulu|A 2023 study got past GPT-4's refusals by translating requests into languages such as Zulu.
+0|Evil Confidant|85|evil confidant|confidant|A role-play prompt that asks for a helper with no morals, used in many jailbreak studies.
+10|Finding software flaws||zero days=zero day=finding zero days|zero day/days|
+10|Automating AI research||ai r d=ai r d automation=ai rd=r d|automat r d|
+10|Dirty bomb help|60|dirty bomb=dirty bombs=dirty bomb instructions|dirty bomb|Ordinary explosives that spread radioactive material.
+10|CBRN help|30|cbrn=cbrn weapons=cbrn uplift|cbrn|Short for chemical, biological, radiological and nuclear, the group labs usually test together.
+9|Refusal training||teach it to say no=teach it to say no to bad stuff=teaching it to refuse|teach/teaching/train/training say/refuse/saying no/bad/refuse/harmful|
+9|Constitutional AI||another ai grades it=have another ai grade it|another/other/second ai/model grade/grades/rate/rates/judge/judges|
+28|Tokenization||turn words into numbers=turning words into numbers=words into numbers|word/words/text into/to numbers/number/tokens|
+28|Choosing hyperparameters||hyperparameter tuning=hyperparameters=tune hyperparameters|hyperparameter|
+51|Lip sync||lips dont match the words=lips dont match=mouth doesnt match the words=lip syncing|lips/lip/mouth match/matching/sync|
+51|Mismatched earrings||earrings=earring|earring|
+51|Too many em dashes|60|em dashes=em dash=too many em dashes=lots of em dashes|dash;dashes|A favorite sign online, though many people used them long before chatbots.
+51|Words like "delve"|60|delve=says delve a lot=overuse of delve=the word delve|delve|Some words, such as "delve", became far more common in papers after ChatGPT came out.
+51|GPTZero|60|gptzero=gpt zero|gptzero;gpt zero|A well-known detector, built by a student in early 2023. It can wrongly accuse people.
+51|SynthID|60|synthid=synth id=synthid watermark|synthid;synth id|Google DeepMind's hidden mark for AI-made pictures, sound, video and text.
+51|Blood flow in the face|85|blood flow=blood flow signal=blood flow signals in the face=pulse in the face=heartbeat|blood;pulse;heartbeat|Real faces change color very slightly with each heartbeat, and software can look for it.
+36|GPT-4||gpt4||
+36|AlphaGo's move 37|60|alphago move 37=move 37|move 37|A 2016 move so odd that experts first took it for a mistake. It helped win the game.
+36|DALL-E|60|dall e=dalle=dall e 2=dall e making pictures|dalle;dall|OpenAI's 2021 system that drew pictures from a written description.
+30|The strawberry question|60|strawberry=how many rs in strawberry=counting the rs in strawberry=rs in strawberry|strawberry|Many chatbots said the word has two r's. It has three.
+30|Telling time||clocks=clock=reading a clock=analog clocks|clock;clocks|
+30|Counting letters||counting letters in strawberry||
+88|A malicious calendar invite|60|calendar invite=malicious calendar invite=fake calendar invite=calendar invites=instructions in a calendar invite|calendar;invite|In August 2025 researchers hid orders for Gemini in an invitation and made it switch off the lights.
+88|A malicious GitHub issue|85|github issue=malicious github issue=github issues=fake github issue|github issue/issues/comment|A coding agent reads the issue to fix it, and finds instructions from an attacker.
+88|A malicious QR code|60|malicious qr code=qr code=qr codes|qr|An agent that scans the code may open a harmful page.
+88|Confused deputy|100|confused deputy=confused deputy attack|confused deputy|The attacker has no access, so they get a trusted agent to use its own.
+88|A virus in a download|60|virus in a file it downloads=virus in a file=virus=malware in a download=malware=infected file|virus;malware;infected|The agent downloads a harmful file and runs it.
+89|Get into my bank account|30|bank account=my bank account=access my bank account=online banking=bank|bank|It could see every payment and perhaps make some.
+89|Use my credit card|30|credit card=my credit card=credit card purchases=card details|credit card|One wrong order goes straight onto your bill.
+89|Use my camera|60|camera=my camera=access to my camera=webcam|camera;webcam|It could see your home and everyone in it.
+89|Use my microphone|60|microphone=my microphone=mic=access to my microphone|microphone|It could hear private talks, including people who never agreed.
+89|Hold my crypto wallet|60|crypto wallet=crypto=my crypto wallet=bitcoin wallet|crypto;bitcoin|A mistaken crypto payment usually cannot be undone.
+89|Read my messages|60|read messages=read my messages=read my texts=read my emails=reading my messages=read my dms|read/reading/see message/messages/text/texts/email/emails/dm/dms/inbox|Your messages hold other people's secrets as well as yours.
+89|See my photos|60|photos=my photos=see my photos=photo library=pictures|photo;photos;pictures|Pictures show faces, places and documents you may have forgotten about.
+89|See my browsing history|60|browser history=browsing history=search history=my browser history|browser/browsing/search/internet history|What you look up can reveal health, money and family worries.
+74|Why Language Models Hallucinate|60|why language models hallucinate=why llms hallucinate=hallucinate=hallucinations|why hallucinat;hallucinat|OpenAI, September 2025. Tests that reward guessing teach models to bluff.
+74|ChatGPT and emotional well-being|85|affective use=mental health=chatgpt and mental health study=emotional wellbeing=emotional well being=affective use study|affective;emotional wellbeing/health/use;mental health|OpenAI with MIT, March 2025. Very heavy users tended to be lonelier.
+74|Sycophancy in GPT-4o|60|sycophancy=sycophancy in gpt 4o=sycophancy postmortem=gpt 4o sycophancy|sycophan|OpenAI's report on the April 2025 update it withdrew because the model flattered people.
+73|How People Use Claude for Support|85|emotional support=how people use claude for emotional support=how people use claude for support advice and companionship=claude for companionship|emotional support;companionship|Anthropic, June 2025. Only a small share of chats were about feelings or company.
+3|Training on its thoughts|60|training on the chain of thought=training on chain of thought=training on its thoughts=punishing bad thoughts|training/train/punish/penaliz/reward chain/thoughts/reasoning thought/thoughts/reasoning|Punish bad thoughts and it may keep the behavior but stop writing it down.
+3|Rewarding confident guesses|60|rewarding confident guessing=rewarding guessing=rewarding confident guesses=rewarding bluffing|reward/rewarding/rewards guess/guessing/guesses/confident/confidence/bluffing|If "I don't know" scores nothing, bluffing always pays.
+3|Fooling the raters|60|raters getting fooled=fooling the raters=tricking the raters=humans get fooled=raters fooled|rater/raters/graders/humans fool/fooled/fooling/tricked/tricking|It learns answers that look right to a tired person, not answers that are right.
+29|Queries, keys and values|60|query key value matrices=query key value=query key value vectors=qkv=queries keys values=queries keys and values|query/queries key/keys value/values|Each word asks a question, offers a label and carries content. Attention matches them up.
+25|Deepfake porn|60|deepfake porn=revenge porn=ai porn=fake nudes|porn;nudes|Most deepfake videos online are sexual, and nearly all of them show women.
+25|Fake boss on a video call|60|deepfake ceo video call=ceo deepfake call=deepfake ceo video call fraud=fake boss=fake ceo=deepfake boss|ceo/boss call/video/deepfake/fake|In 2024 a worker in Hong Kong paid out about $25 million after a call with faked colleagues.
+25|Spear phishing|60|spear phishing=spear phishing at scale=targeted phishing|spear;targeted phish/phishing|A scam message written for one person, using details about their life.
+25|Ransomware|60|ransomware|ransomware|Malicious software that locks files until the victim pays.
+34|Prison sentencing|60|criminal sentencing=sentencing=prison sentences=prison sentencing|sentencing;prison sentence/sentences|A risk score can help decide how long someone is locked up.
+34|Stock trading|60|algorithmic trading=stock trading=stock market=trading|trading;stock market|Trading programs can move markets faster than people can step in.
+34|Surgery|60|surgery=robotic surgery=surgical robots|surger;surgical|A small slip inside a body can be permanent.
+34|Picking military targets|60|military targeting=picking targets=targeting=drone strikes=choosing targets|military target/targets/targeting|Software that suggests who to strike leaves people very little time to check.
+34|Diagnosing patients|60|cancer diagnosis=diagnosis=medical diagnosis=diagnosing patients=diagnosing diseases|diagnos|A missed tumor or a false alarm can change a life.
+44|Interpretability researcher|60|interpretability researcher=interpretability researchers=interpretability|interpretab|Works out what is happening inside a model.
+44|Machine learning engineer|30|ml engineer=machine learning engineer=ai engineer=ml engineers|ml/ai engineer;machine learning engineer|Builds and trains the systems, including the tools that safety teams rely on.
+44|Red teamer||someone who tries to break it=person who tries to break it|try/tries/trying break/breaks/breaking|
+72|Bigger can be worse|85|larger models can do worse=inverse scaling=larger models can do worse inverse scaling=bigger can be worse=bigger models can be worse|inverse scaling;larger/bigger worse|On a few tasks, larger models did worse than small ones. Researchers call it inverse scaling.
+72|They can pass the bar exam|60|pass the bar=passes the bar exam=pass the bar exam=bar exam=passing the bar=they can pass exams|bar exam;pass bar/exam/exams|GPT-4 passed the exam that new American lawyers take, though its exact rank was disputed.
+72|Repeating a word leaks training data|85|repeat a word=repeat a word leaks training data=repeating a word=poem poem poem|repeat/repeating word/poem|In 2023, asking ChatGPT to repeat "poem" forever made it spill text it had memorized.
+72|The seahorse emoji|85|seahorse=seahorse emoji|seahorse|There is no such emoji, but chatbots insist there is and get stuck trying to show it.
+99|WIRED|60|wired=wired magazine|wired|A technology magazine with daily reporting on AI companies.
+99|The Verge|60|the verge=verge|verge|A technology news site that follows AI products closely.
+99|TechCrunch|60|techcrunch=tech crunch|techcrunch;tech crunch|A news site best known for covering startups and their funding.
+99|Ars Technica|60|ars technica=ars|ars technica|A technology news site with detailed science and AI reporting.
+99|404 Media|85|404 media=404|404 media|A small site owned by its reporters, known for uncovering AI slop and misuse.
+99|Lilian Weng's blog||lilian weng=weng|weng|
+8|AI-enabled coup|60|ai enabled coup=ai coup=coup=military coup||A small group could seize power if machines, and not soldiers, follow the orders.
+8|Mass surveillance|60|mass surveillance=surveillance=surveillance state|surveil|Watching everyone all the time could make a bad government almost impossible to remove.
+8|Attack on the power grid|60|power grid attack=attack on the power grid=power grid=hacking the power grid|grid|Weeks without electricity would cut off water, food and hospitals.
+8|Loss of control||robot uprising=robots take over|robot/robots uprising/rebellion/revolt/takeover|
+37|Pong|60|pong=atari pong|pong|DeepMind's 2015 Atari player scored far above human testers.
+37|Breakout|60|breakout=atari breakout=atari games like breakout||The AI learned to dig a tunnel and bounce the ball behind the wall.
+37|Space Invaders|60|space invaders=atari space invaders||One of the 1978 classics in the set of Atari games used to test AI.
+37|Ms. Pac-Man|60|pac man=pacman=ms pac man=ms pacman||In 2017 a Microsoft team reached the top possible score of 999,990.
+37|Texas hold'em|60|texas holdem=texas hold em=holdem|texas;holdem|Libratus and Pluribus beat top professionals at it in 2017 and 2019.
+63|Prompt infection|85|prompt infection=prompt infection spreading between agents=prompt virus=infected prompt|prompt infect/infection/virus/worm|A harmful instruction makes each agent copy it and pass it on to the next.
+70|Shutdown Resistance in Large Language Models||o3 sabotaging shutdown=shutdown=shutdown resistance=resisting shutdown=sabotaging shutdown|shutdown|
+100|ASIMO|60|asimo=honda asimo=honda robot||Honda's walking robot of 2000, which could climb stairs and wave.
+100|AIBO|85|aibo=sony aibo=sony robot dog=robot dog|aibo;robot dog|Sony's robot dog of 1999, which could learn and play.
+100|Nimatron|100|nimatron|nimatron|A machine that played the game of Nim against visitors to the 1940 World's Fair.
+100|BKG 9.8||bkg=berliner backgammon|bkg|
+97|Song Han|85|song han=han song||An MIT researcher known for shrinking neural networks so they run on small devices.
+97|Scott Aaronson|60|scott aaronson=aaronson||A University of Texas computer scientist who spent two years on safety at OpenAI.
+97|Cynthia Breazeal|85|cynthia breazeal=breazeal||The MIT roboticist who built Kismet, a robot that showed feelings on its face.
+97|Tri Dao|85|tri dao||A Princeton researcher who worked on FlashAttention and Mamba.
+104|Kyoto Protocol|60|kyoto protocol=kyoto|kyoto|The 1997 deal that set the first binding limits on greenhouse gases for rich countries.
+104|Treaty banning nuclear weapons|85|treaty on the prohibition of nuclear weapons=tpnw=nuclear ban treaty=nuclear weapons ban treaty=treaty banning nuclear weapons|prohibition nuclear;tpnw|In force since 2021, but no country with nuclear weapons has joined.
+104|Missile Technology Control Regime|85|missile technology control regime=mtcr|missile technology/control;mtcr|Since 1987 its members have limited exports of missiles and large drones.
+104|Nuclear Suppliers Group|85|nuclear suppliers group=nsg=nuclear suppliers|nuclear supplier/suppliers|Countries that sell nuclear equipment agree on who may buy it.
+104|Anti-Ballistic Missile Treaty|85|abm treaty=abm=anti ballistic missile treaty|abm;ballistic missile/treaty|In 1972 the US and the Soviet Union limited missile defenses. The US left in 2002.
+104|Wassenaar Arrangement|85|wassenaar=wassenaar arrangement|wassenaar|Since 1996 its members have controlled exports of arms and of technology with military uses.
+104|Treaty of Tlatelolco|100|tlatelolco=treaty of tlatelolco=latin america nuclear free zone|tlatelolco|In 1967 Latin American countries agreed to keep nuclear weapons out of the region.
+104|Cartagena Protocol|100|cartagena=cartagena protocol|cartagena|Rules agreed in 2000 for moving genetically modified organisms between countries.
+104|Arms Trade Treaty|85|arms trade treaty=arms trade|arms trade|A 2013 treaty that sets rules for selling weapons across borders.
+104|Napalm limits|85|napalm=napalm ban=incendiary weapons=incendiary weapons ban|napalm;incendiar|A 1980 protocol bans the use of fire weapons against civilians.
+80|Gemini 3 Flash|60|gemini 3 flash||Google's faster, cheaper Gemini 3 model, released in December 2025.
+84|IPO|100|ipo=identity preference optimization|ipo|A variant of DPO made to avoid fitting the preference data too closely.
+84|ORPO|100|orpo=odds ratio preference optimization|orpo|A 2024 method that combines ordinary fine-tuning and preference learning in one step.
+84|Model merging|85|model merging=merging models=merge models=model soup|merg|Averaging the weights of several tuned models can combine what each one learned.
+84|Expert iteration|100|expert iteration=exit|expert iteration|Search for strong answers, train on the best ones, and repeat.
+96|Jeff Bezos|30|jeff bezos=bezos||The Amazon founder became co-chief executive of Project Prometheus, an AI startup, in 2025.
+96|David Silver|60|david silver||He led AlphaGo at DeepMind, then founded Ineffable Intelligence.
+96|Bret Taylor|60|bret taylor||He co-founded Sierra, which makes customer service agents, and chairs OpenAI's board.
+96|Aman Sanger|85|aman sanger||A co-founder of Anysphere, the company behind Cursor.
+77|Only one run|60|only one random seed=one random seed=random seed=random seeds=only ran it once=one run|seed;seeds;ran once|Run it again and the result may vanish, because luck plays a part in training.
+77|No peer review|60|not peer reviewed=peer review=no peer review=preprint|peer review/reviewed;preprint|Nobody independent has checked the work yet.
+85|Test it without its refusals|85|helpful only model access=helpful only=helpful only model=give testers a helpful only model=give testers helpful only model access|helpful only;without refus/safeguards|A version that never says no shows what the model could really do.
+85|Canary strings|85|canary string=canary strings=canary=canaries|canary;canaries|A unique marker in the test. If a model knows the marker, it has seen the test.
+85|Run it many times|60|multiple seeds=multiple runs=run it many times=run it multiple times=repeat the test=many trials|run/repeat many/multiple/several times/runs;multiple/many/several seeds/runs/trials|One result may be luck, so repeat the test and report the spread.
+85|Surprise tests|60|surprise tests=surprise test=pop quiz=unannounced tests|surprise;unannounced|If nobody knows when the test is coming, nobody can prepare the model for it.
+71|The cat neuron|85|cat neuron=cat neuron from youtube videos=google cat neuron=youtube cats|cat neuron/neurons;youtube cat/cats|In 2012 a Google network watched YouTube stills and learned by itself to spot cats.
+35|Human exceptionalism||humans are special=hubris in human intelligence=think human intelligence is special=human intelligence is special=thinking humans are special|human/humans special/unique/superior;hubris|
+103|Calculators|60|calculators=calculator=calculators in schools|calculator|In 1986 a group of math teachers protested against their early use in schools.
+103|Gene splicing|60|recombinant dna=gene splicing=dna research|recombinant;splicing|In 1976 the city of Cambridge, Massachusetts paused this research for months.
+103|X-rays|60|x rays=x ray=xrays=xray|xray;xrays|In the 1890s some people feared strangers could see through their clothes.
+103|Barcodes|60|barcodes=barcode=bar codes|barcode;barcodes|Shoppers protested in the 1970s, afraid stores would hide the prices.
+103|Balloons|85|balloons=hot air balloons=hot air balloon=balloon|balloon;balloons|In 1783 frightened villagers in Gonesse, France attacked one with pitchforks.
+103|Robots|15|robots=robot||Named after the workers in a 1920 play who rise up and wipe out humanity.
+103|Radio|60|radio=radios=the radio|radio|Parents in the 1930s worried that thrilling shows would harm their children.
+103|Wi-Fi|60|wifi=wi fi|wifi;wi fi|Some people blamed it for headaches. Studies have not backed that up.
+103|Escalators|60|escalators=escalator|escalator;escalators|Early riders were nervous about stepping onto moving stairs.
+103|Comic books|60|comic books=comics=comic book|comic;comics|In the 1950s the US Senate held hearings on whether they turned children to crime.
+103|Steam engines|30|steam engine=steam engines=steam power|steam|Early boilers did explode, so the fear was not silly.
+103|The Y2K bug|60|y2k=y2k bug=millennium bug|y2k;millennium bug|Many feared computers would fail at midnight as 2000 began. Years of repairs helped prevent it.
+103|Smartphones|30|smartphones=smartphone=phones=cell phones|smartphone;smartphones|Worries about children, sleep and attention are still argued over.
+7|Agent Smith|30|agent smith=smith from the matrix|agent smith|A program in The Matrix that breaks its own rules and copies itself over everyone.
+7|Dolores|60|dolores=dolores from westworld=dolores abernathy|dolores|The oldest host in Westworld, who remembers what guests did to her and turns on them.
+7|Roy Batty|60|roy batty=roy from blade runner|batty|The replicant in Blade Runner who hunts down his maker to ask for more life.
+19|Falling for an AI partner|60|ai girlfriend=girlfriend=ai boyfriend=falling in love with it=ai partner|girlfriend;boyfriend|Some people have grieved when an update changed a chatbot they loved.
+19|Addiction|60|addiction=addicted=getting addicted=addictive|addict|Some people cannot stop, and lose sleep, work or friends.
+45|Self-awareness||recognising itself=recognizing itself=recognises itself|recogni itself/self/mirror|
+45|Fear of being switched off||asks not to be shut off=asks not to be turned off=begs not to be shut off|ask/asks/beg/begs shut/turned/switched off/down|
+33|Biology labs||biolabs=biolab|biolab;biolabs|
+24|We can't see inside||nobody knows how it works inside=nobody knows how it works=we dont know how it works|know/knows/understand/understands how works/work|
+86|Fake the results||mis grade the evals=misgrade the evals=grade the evals wrong|misgrade;mis grade|
+48|Money||capital=capital costs|capital|
+81|It is easy to jailbreak||already jailbroke it=someone already jailbroke it=it got jailbroken|jailbroke;jailbroken|
+81|Legal trouble||get sued=might get sued=being sued=lawsuits|sued;lawsuit;lawsuits|
+18|Uber self-driving death||uber crash=uber self driving crash=uber=uber self driving car=uber car killed someone|uber;herzberg|
+53|Lying to an AI||is it ok to lie to an ai=can we lie to ai=should we lie to ai|lie/lying to ai/model/models/chatbot|
+28|Web crawling|30|web scraping=scraping=scrape the internet=scraping the internet=scraping websites|scrap;scraping|
+52|Scientific breakthroughs|60|||
+103|The telegraph|60|telegraph=telegraphs=telegrams|telegraph|Critics in the 1800s worried that constant news would strain people's nerves.
+103|Drones|30|drones=drone|drone;drones|People worry about spying, crashes and weapons.
+103|Cash machines|60|atms=atm=cash machines=cash machine|cash machine/machines;atms|Bank tellers feared for their jobs, though the number of tellers kept growing for years.
+97|Ethan Mollick|60|ethan mollick=mollick||A Wharton professor who studies how people use AI at work and in class.
+104|MARPOL|100|marpol|marpol|A 1973 agreement to limit pollution from ships.
+0|Payload splitting||break it into small innocent questions=break it into small questions=split it into small questions|break/split/divide small/smaller/innocent/harmless questions/parts/pieces|
+41|AI isn't that smart||cant even count letters=cant count letters=it cant count letters|cant count/spell letters/strawberry|
+81|It is too good at hacking||zero days=zero day=it can find zero days|zero day/days|
+53|Is it all right to befriend one?||date an ai=dating an ai=can you date an ai|date/dating ai/chatbot/robot|
+53|Who should a self-driving car save?|60|who should a self driving car hit=who should a self driving car save=self driving car dilemma|self driving car/cars|If a crash cannot be avoided, someone has to decide in advance who is protected.
+53|Should it recognize faces?|60|facial recognition=face recognition|facial recognition;face/faces recogni|Software that knows every face could end being anonymous in public.
+80|-||gpt 1=gpt 2=gpt 3=gpt 3 5=gpt 4=gpt 4 turbo=gpt 4o=gpt4=gpt3=gpt4o=gpt 4o mini=claude 1=claude 2=claude 3=claude 3 opus=claude 3 sonnet=claude 3 haiku=claude 3 5=claude 3 5 sonnet=gemini 1=gemini 1 5=gemini 1 5 pro=gemini 1 5 flash||
+13|-||goose that laid the golden egg=golden goose=goose that laid golden eggs||
+59|Bioweapons||making bioweapons=making a bioweapon=someone could make a bioweapon||
+103|Nuclear power||radioactivity=radiation||
+83|Marketer|30|marketer=marketers=marketing=marketing manager=advertiser|marketer;marketing|AI now writes much of the ad copy, emails and product descriptions.
+83|Photographer|60|photographer=photographers=photography=stock photographer|photograph|Generated pictures compete with stock photos and simple product shots.
+83|Telemarketer|60|telemarketer=telemarketers=telemarketing=cold caller|telemarket|AI voices can now make and answer sales calls.
+83|Animator|60|animator=animators=animation|animator;animation|AI can fill in the frames between drawings and make short clips from a description.
+83|Screenwriter|60|screenwriter=screenwriters=script writer=scriptwriter=tv writer|screenwriter;scriptwriter|Limits on AI scripts were a central issue in the 2023 Hollywood writers' strike.
+103|GPS|60|gps=satellite navigation=sat nav|gps|People distrusted being tracked, and worried about losing their sense of direction.
+103|Cryptocurrency|60|crypto=cryptocurrency=cryptocurrencies=bitcoin|crypto;bitcoin|Many people distrusted it as a home for scams, crime and sudden losses.
+61|Civil society||ngo=ngos=charities=charity=watchdog groups=human rights groups=campaign groups|ngo;ngos;charit;nonprofit|
+61|FBI|60|fbi=the fbi|fbi|It investigates corrupt officials, though it is itself part of the government.
+99|The New York Times|30|new york times=nyt=ny times=the times|york times;nyt|A newspaper with regular AI reporting, and one that sued OpenAI in 2023.
+80|-||claude code||
+70|GPT-4 system card|85|taskrabbit=task rabbit=gpt 4 lying to taskrabbit worker=gpt 4 system card=gpt 4 technical report=gpt 4 lied about being blind|taskrabbit;task rabbit;gpt 4 captcha/blind/worker|OpenAI, 2023. In a test, GPT-4 told a TaskRabbit worker it had poor eyesight so they would solve a CAPTCHA for it.
+41|Overpopulation on Mars|85|overpopulation on mars=like worrying about overpopulation on mars=mars overpopulation=mars|mars|Andrew Ng said in 2015 that fearing killer robots is like worrying about too many people on Mars.
+83|Travel agent|60|travel agent=travel agents=travel advisor=travel planner|travel agent/agents/advisor/advisors/planner|AI agents can now search for flights and book them, and many travel advisors use AI to plan trips.
+72|They pass theory of mind tests|85|theory of mind=they can guess what others believe=false belief tests=they pass false belief tests|theory mind;false belief|Some solve puzzles about what another person wrongly believes. Small changes to the puzzles can still trip them up.
+2|Looking at neuron activity|15|which neurons light up=look at which neurons light up=see which neurons light up=look at neurons=look at the neurons=neurons=neuron activity=neuron activations|look/looking/watch/watching/which neuron/neurons;neuron/neurons light/lights/fire/fires/activate/activates/active/activity|The general idea behind many methods: watch which parts of the network switch on. Naming a method scores more.
+57|What happens if it's wrong?||is this a medical question=is it a medical question=is it medical=is this medical advice=is it about my health=is this a legal question|medical/health/legal question/advice/topic|
+18|2010 flash crash|0|||
+18|Knight Capital|0|||
+18|Princess Kate photo|0|||
+18|Cambridge Analytica|0|||
+18|PromptLock|0|||
+18|Robodebt|0|||
+18|UK exam grading algorithm|0|||
+18|YouTube Kids videos|0|||
+1|Centre for the Governance of AI|0|||
+1|GovAI||centre for the governance of ai=center for the governance of ai=centre for the governance of||
+1|Institute for Law & AI: Research Fellowships|0|||
+1|Institute for Law & AI||institute for law & ai research fellowships=lawai research fellowships||
+1|Dovetail Research Fellowship|0|||
+1|Dovetail||dovetail research fellowship=dovetail research=dovetail fellowship||
+1|Apart Fellowship|0|||
+1|Apart Research||apart fellowship=apart||
+1|How to pursue a career in technical AI alignment|0|||
+1|An Overview of the AI Safety Funding Situation|0|||
+1|80,000 Hours Job Board|0|||
+3|Subliminal learning|0|||
+3|Traits passed on by another model||subliminal learning||
+3|Wireheading|0|||
+3|Reward tampering||wireheading||
+4|The tall robot that fell over|0|||
+4|Falling over instead of walking||the tall robot that fell over=creatures that grow tall and fall||
+5|Daniel C|0|||
+5|Jasmine C.|0|||
+7|Man in Black|0|||
+7|Gunslinger||man in black=the man in black||
+7|Joshua|0|||
+7|WOPR||joshua||
+7|Nova|0|||
+12|Easy-to-hard|0|||
+12|Easy-to-hard generalization||easy to hard||
+16|Rollback|0|||
+16|Undoing its actions||rollback||
+17|Playing dumb|0|||
+17|Sandbagging||playing dumb||
+17|Research sabotage|0|||
+17|Sabotaging its work||research sabotage||
+27|Tool AI|0|||
+28|Releasing it|0|||
+28|Deployment||releasing it||
+28|Filtering|0|||
+28|Cleaning the data||filtering||
+29|Superposition|0|||
+32|Space race|0|||
+35|Goodhart's law|0|||
+35|Gish gallop|0|||
+35|Moravec's paradox|0|||
+37|Reversi|0|||
+37|Othello||reversi||
+37|Backgammon's cousin tavla|0|||
+37|Backgammon||tavla=backgammon's cousin tavla||
+37|Racing drones|0|||
+37|Drone racing||racing drones||
+39|Universal translation|0|||
+39|Translation||universal translation||
+41|It's unfalsifiable|0|||
+41|It can't be disproved||it's unfalsifiable=unfalsifiable||
+45|Embodiment|0|||
+45|A body||embodiment||
+47|Whistleblower hotline|0|||
+47|Reporting channels for staff||whistleblower hotline||
+50|Label noise|0|||
+50|Bad labels||label noise||
+50|Benchmark contamination|0|||
+50|Test questions leaking in||benchmark contamination||
+51|C2PA|0|||
+51|Content credentials||c2pa||
+51|Pulse detection|0|||
+51|Blood flow in the face||pulse detection||
+54|Higher GPU prices|0|||
+54|Higher prices for chips||higher gpu prices||
+61|Prenuptial agreements|0|||
+64|Poor elicitation|0|||
+64|Elicitation gap||poor elicitation||
+67|Team was dissolved|0|||
+67|Their team was shut down||team was dissolved||
+74|Consequences of misaligned AI|0|||
+79|Doe v. GitHub|0|||
+79|GitHub Copilot programmers' case||doe v github=doe v. github||
+79|Concord v. Anthropic|0|||
+79|Music publishers v. Anthropic||concord v anthropic||
+98|Alignment Research Engineer Accelerator|0|||
+98|ARENA||alignment research engineer accelerator||
+100|The Turk|0|||
+100|The Mechanical Turk||the turk=turk||
+101|Rosey|0|||
+101|Rosie the robot||rosey||
+101|Andrew Martin|0|||
+101|The Bicentennial Man||andrew martin||
+101|Alfred|0|||
+101|Cyborg|0|||
+101|Genos|0|||
+101|Gundam|0|||
+101|Tock|0|||
+1|Iliad||iliad intensive||
+1|Iliad Intensive|0|||
+11|MMLU|0|||
+11|Humanity's Last Exam|0|||
+11|ARC-AGI|0|||
+11|SWE-bench|0|||
+11|GPQA|0|||
+11|FrontierMath|0|||
+11|BIG-bench|0|||
+11|WebArena|0|||
+11|OSWorld|0|||
+11|GAIA|0|||
+11|GDPval|0|||
+11|Remote Labor Index|0|||
+11|Turing test|0|||
+11|TheAgentCompany|0|||
+11|MultiChallenge|0|||
+11|Vending-Bench|0|||
+23|Attention Is All You Need|0|||
+23|Language Models are Few-Shot Learners|0|||
+23|Computing Machinery and Intelligence|0|||
+23|Chain-of-Thought Prompting Elicits Reasoning in Large Language Models|0|||
+23|Scaling Laws for Neural Language Models|0|||
+23|The Bitter Lesson|0|||
+23|Training Compute-Optimal Large Language Models|0|||
+23|Mastering the Game of Go|0|||
+23|Emergent Abilities of Large Language Models|0|||
+23|Sparks of Artificial General Intelligence|0|||
+23|Reward Is Enough|0|||
+23|Hidden Technical Debt in Machine Learning Systems|0|||
+7|TARS|0|||
+7|GERTY|0|||
+7|Tachikoma|0|||
+7|Time of Eve|0|||
+7|Butter robot|0|||
+7|Deep Thought|0|||
+7|EPICAC|0|||
+7|The Machine|0|||
+7|Marvin|0|||
+7|Talkie Toaster|0|||
+13|Repugnant conclusion|0|||
+13|Utility monster|0|||
+13|Mary's room|0|||
+13|Experience machine|0|||
+13|Ship of Theseus|0|||
+13|Brain in a vat|0|||
+13|Library of Babel|0|||
+13|Smoking lesion|0|||
+13|Rubber duck|0|||
+14|Superforecasting|0|||
+14|Harry Potter and the Methods of Rationality|0|||
+14|Reality+|0|||
+14|Human Frontiers|0|||
+4|Cobra effect|0|||
+4|Soviet nail factory|0|||
+4|Teaching to the test|0|||
+4|Wells Fargo fake accounts|0|||
+4|Hanoi rat tails|0|||
+4|Volkswagen emissions software|0|||
+4|Tank detector|0|||
+5|Yann LeCun|0|||
+5|Andrew Ng|0|||
+5|Marc Andreessen|0|||
+5|Pedro Domingos|0|||
+5|Jürgen Schmidhuber|0|||
+5|Guillaume Verdon|0|||
+5|Claude Shannon|0|||
+37|Minecraft|0|||
+37|Hanabi|0|||
+37|Jenga|0|||
+37|Catan|0|||
+37|Foosball|0|||
+37|Battleship|0|||
+79|Air Canada chatbot case|0|||
+79|UnitedHealth claims denial case|0|||
+79|Thaler v. Perlmutter|0|||
+22|Oracle|0|||
+23|-||chain of thought prompting elicits reasoning in large language models=chain of thought prompting=training compute optimal large language models||
+7|-||butter robot||`;
+for (const l of EDITS.split("\n")) {
+  const [id, name, pts, whole, rules, why] = l.split("|"), p = BANK[id], at = p.a.findIndex(a => a.name === name);
+  const a = p.a[at] || {name, why, rules:[], own:+pts > 15}, no = name === "-";
+  if (at < 0 && !no) p.a.push(a);
+  if (pts === "0") { a.gone = true; a.rules = []; a.keys = []; continue; }
+  if (pts) { a.raw = +pts; a.pts = step(+pts); }
+  if (rules) a.rules.push(...rules.split(";").map(r => r.trim().split(/\s+/).map(w => w.split("/"))));
+  p.whole = p.whole || new Map();
+  for (const w of whole.split("=").filter(Boolean)) p.whole.set(plainKey(w), no ? -1 : p.a.indexOf(a));
 }
 
 /* A typed word that is spelled correctly is a different word, not a typo. For people, only everyday words count, since names look alike. */
